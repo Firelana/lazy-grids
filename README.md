@@ -12,6 +12,7 @@ Build a layout, check it over your artwork, then take the guides into your desig
 </p>
 
 <p align="center">
+  <a href="https://firelana.github.io/lazy-grids/"><strong>Open Lazy Grids</strong></a> &nbsp; · &nbsp;
   <a href="dist/index.html"><strong>Get the single-file app</strong></a> &nbsp; · &nbsp;
   <a href="docs/grids.md">Grid reference</a> &nbsp; · &nbsp;
   <a href="#wordmark-studio">Wordmark Studio</a> &nbsp; · &nbsp;
@@ -103,4 +104,4 @@ See [verification notes](docs/testing.md) for coverage and limitations.
 
 Copyright © 2026 Atharva Rajendra Gole. All rights reserved.
 
-Lazy Grids is proprietary software. See the [license](LICENSE) for terms and permissions.
+The editor is free to use for personal and commercial design work. The source code is proprietary. See the [license](LICENSE) for terms and permissions.
