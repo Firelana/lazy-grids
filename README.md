@@ -98,3 +98,9 @@ npm run test:browser
 Edit the files in `src/`. Run the build before committing changes to the standalone HTML. Browser tests write screenshots to the ignored `artifacts/` directory.
 
 See [verification notes](docs/testing.md) for coverage and limitations.
+
+## License
+
+Copyright © 2026 Atharva Rajendra Gole. All rights reserved.
+
+Lazy Grids is proprietary software. See the [license](LICENSE) for terms and permissions.
