@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Lazy Grids</title>
+<style>/*STYLE*/</style>
+<header>
+<strong>
+<svg width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+<path d="M9 1 5 23M19 1 15 23M1 8H24M0 16H23"/>
+</svg>Lazy Grids</strong>
+<i>
+</i>
+<div class=dim>
+<button id=canvasBtn>Canvas ▾</button>
+<input class=size id=W type=number aria-label=Width>
+<button id=lock>
+</button>
+<input class=size id=H type=number aria-label=Height>px<button id=swap>
+</button>
+</div>
+<div class=grow>
+</div>
+<button id=undo>
+</button>
+<button id=redo>
+</button>
+<i>
+</i>
+<button id=view>
+</button>
+<button id=save>
+</button>
+<button class=cta id=exportBtn>Export</button>
+</header>
+<main>
+<aside id=left>
+<section>
+<h2>Grid library <span class=grow>
+</span>
+<button class=mobile onclick="document.body.classList.add('edit')">Edit →</button>
+</h2>
+<button id=openBrand>◇ &nbsp; Wordmark Studio</button>
+<input id=search type=search placeholder="Search grids…" aria-label="Search grids">
+<select id=cat aria-label=Category>
+</select>
+<div id=purpose>
+</div>
+<div class=row>
+<small id=total>
+</small>
+<span class=grow>
+</span>
+<button id=fav>
+</button>
+<button id=recent>
+</button>
+</div>
+</section>
+<div id=cards>
+</div>
+</aside>
+<div id=stage>
+<div id=paper>
+<span id=tag>
+</span>
+<img id=art hidden alt="">
+<div id=drawing>
+</div>
+<div id=pin hidden>
+</div>
+</div>
+<canvas id=ruler>
+</canvas>
+<div id=error role=alert>
+</div>
+<div class=tools>
+<button id=minus>
+</button>
+<span id=zoom>
+</span>
+<button id=plus>
+</button>
+<button id=fit>
+</button>
+<i>
+</i>
+<button id=upload>
+</button>
+<button id=eye>
+</button>
+<button id=full>
+</button>
+</div>
+</div>
+<aside id=right>
+<div class=tabs>
+<button class=mobile onclick="document.body.classList.remove('edit')">Grids</button>
+<button id=edit>Properties</button>
+<button id=layers>Layers</button>
+</div>
+<div id=panel>
+</div>
+</aside>
+</main>
+<footer>
+<span class=status>
+</span>
+<span id=info>
+</span>
+<span class=grow>
+</span>
+<span id=coords class=wide>
+</span>
+<span id=message role=status>
+</span>
+</footer>
+<dialog id=modal>
+</dialog>
+<input id=photo type=file accept="image/png,image/jpeg,image/webp" hidden>
+<input id=json type=file accept=".json" hidden>
+<script type=module>/*CODE*/</script>
+</html>

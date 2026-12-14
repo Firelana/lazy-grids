@@ -1,0 +1,3562 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Lazy Grids</title>
+<style>* {
+  box-sizing:border-box
+}
+
+body {
+  --base:#17181a;
+  --panel:#202124;
+  --field:#2b2c30;
+  --line:#38393d;
+  --fg:#fafafa;
+  --muted:#b4b5bd;
+  --lime:#c1f86a;
+  --dots:#343539;
+  color-scheme:dark;
+  margin:0;
+  background:var(--base);
+  color:var(--fg);
+  font:13px 'Segoe UI',sans-serif;
+  height:100dvh;
+  display:grid;
+  grid-template-rows:66px 1fr 32px
+}
+
+
+body.light {
+  --base:#e6e7ea;
+  --panel:white;
+  --field:#f2f3f6;
+  --line:#d8d9de;
+  --fg:#151719;
+  --muted:#555761;
+  --lime:#a7e850;
+  --dots:#c9cacf;
+  color-scheme:light
+}
+
+
+header,footer,.row,.tools,label,summary,h2,.tabs {
+  display:flex;
+  align-items:center;
+  gap:8px
+}
+
+header,footer,aside,dialog,.tools {
+  background:var(--panel)
+}
+
+header,footer {
+  padding:0 20px;
+  border-bottom:1px solid var(--line)
+}
+
+footer {
+  border-top:1px solid var(--line);
+  font-size:12px;
+  color:var(--muted);
+  gap:18px
+}
+
+
+strong {
+  font-size:20px;
+  letter-spacing:-.9px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-right:22px
+}
+
+strong svg {
+  background:var(--lime);
+  color:#182217;
+  border-radius:9px;
+  padding:5px
+}
+
+main {
+  display:grid;
+  grid-template-columns:264px minmax(0,1fr) 298px;
+  min-height:0
+}
+
+
+aside {
+  overflow:auto;
+  scrollbar-width:thin;
+  scrollbar-color:var(--line) transparent;
+  border-right:1px solid var(--line)
+}
+
+#right {
+  border-left:1px solid var(--line);
+  border-right:none
+}
+
+
+button,input,select,dialog {
+  font:inherit;
+  color:inherit;
+  border:1px solid transparent;
+  border-radius:7px;
+  background:var(--field);
+  height:34px;
+  padding:0 9px;
+  min-width:0
+}
+
+
+button,summary,select,input[type=checkbox],input[type=color] {
+  cursor:pointer
+}
+
+button {
+  font-weight:500;
+  transition:.15s;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:7px;
+  white-space:nowrap
+}
+
+button:hover,select:hover {
+  border-color:var(--muted)
+}
+
+button:active {
+  transform:scale(.96)
+}
+
+button:disabled {
+  opacity:.4;
+  cursor:default
+}
+
+button svg {
+  width:17px;
+  height:17px
+}
+
+.icon {
+  background:transparent;
+  padding:0;
+  width:32px
+}
+
+.icon:hover,.active {
+  background:var(--field)
+}
+
+.cta,.on {
+  background:var(--lime);
+  color:#182217;
+  font-weight:650
+}
+
+.cta {
+  padding:0 18px;
+  height:37px
+}
+
+
+.grow {
+  flex:1
+}
+
+.size {
+  width:82px;
+  text-align:center
+}
+
+.dim {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:var(--muted)
+}
+
+input[type=number] {
+  width:74px;
+  color:var(--fg);
+  font-variant-numeric:tabular-nums
+}
+
+input[type=range] {
+  accent-color:var(--lime);
+  width:70px;
+  flex:1;
+  padding:0;
+  height:18px
+}
+
+input[type=checkbox] {
+  accent-color:var(--lime);
+  width:17px;
+  height:17px
+}
+
+input[type=color] {
+  width:38px;
+  padding:2px
+}
+
+
+#panel>section,details,.tabs {
+  padding:16px 18px;
+  border-bottom:1px solid var(--line)
+}
+
+h2 {
+  font-size:15px;
+  letter-spacing:-.2px;
+  margin:0 0 15px
+}
+
+summary {
+  font-weight:600;
+  font-size:14px;
+  justify-content:space-between
+}
+
+summary:after {
+  content:'+'
+}
+
+details[open] summary:after {
+  content:'−'
+}
+
+details[open]>div {
+  animation:reveal .18s ease-out
+}
+
+label {
+  justify-content:space-between;
+  color:var(--muted);
+  margin-top:12px
+}
+
+label span {
+  min-width:79px
+}
+
+label input[type=text] {
+  width:94px
+}
+
+label select {
+  max-width:143px
+}
+
+small,p {
+  color:var(--muted);
+  line-height:1.55
+}
+
+p {
+  margin:10px 0 0
+}
+
+.tabs button {
+  flex:1
+}
+
+.tabs {
+  padding:12px 18px
+}
+
+
+#cards {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  padding:0 16px 16px
+}
+
+.card {
+  background:var(--field);
+  height:108px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  padding:9px 4px;
+  font-size:12px;
+  border:1px solid var(--line);
+  border-radius:9px
+}
+
+.card svg {
+  width:83px;
+  height:58px
+}
+
+.chosen {
+  color:var(--lime);
+  border-color:currentColor;
+  background:#293125
+}
+
+body.light .chosen {
+  color:#43730b;
+  background:#f1ffdf
+}
+
+.card:hover {
+  transform:translateY(-2px)
+}
+
+
+#left section {
+  border:0;
+  padding:18px 16px 12px
+}
+
+#search,#cat {
+  width:100%;
+  margin-bottom:10px
+}
+
+#search {
+  background:var(--base);
+  border-color:var(--line)
+}
+
+#stage {
+  position:relative;
+  overflow:hidden;
+  touch-action:none;
+  background:radial-gradient(var(--dots) .85px,transparent 1px) center/18px 18px
+}
+
+
+#paper {
+  position:absolute;
+  box-shadow:0 10px 34px #0003;
+  cursor:grab
+}
+
+#paper svg,#paper img,#drawing {
+  width:100%;
+  height:100%;
+  position:absolute;
+  inset:0
+}
+
+#paper img {
+  object-fit:contain
+}
+
+.tools {
+  position:absolute;
+  bottom:22px;
+  left:50%;
+  transform:translateX(-50%);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:5px;
+  gap:3px;
+  box-shadow:0 4px 14px #0002
+}
+
+.tools button {
+  background:transparent
+}
+
+.tools i,header i {
+  height:22px;
+  width:1px;
+  background:var(--line);
+  margin:0 5px
+}
+
+#zoom {
+  width:58px;
+  text-align:center;
+  font-variant-numeric:tabular-nums
+}
+
+
+#tag {
+  position:absolute;
+  top:-24px;
+  left:0;
+  white-space:nowrap;
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:.5px
+}
+
+#error {
+  position:absolute;
+  left:50%;
+  top:10px;
+  transform:translateX(-50%);
+  background:#ffb5ac;
+  color:#441400;
+  z-index:2;
+  border-radius:7px;
+  padding:10px;
+  max-width:95%
+}
+
+#error:empty,[hidden],.mobile {
+  display:none!important
+}
+
+#pin {
+  position:absolute;
+  width:16px;
+  height:16px;
+  background:white;
+  border:4px solid #5437e6;
+  border-radius:100%;
+  transform:translate(-50%,-50%);
+  cursor:move
+}
+
+
+dialog {
+  height:auto;
+  background:var(--panel);
+  padding:20px;
+  width:min(385px,94vw);
+  border:1px solid var(--line);
+  border-radius:15px
+}
+
+dialog::backdrop {
+  background:#0008
+}
+
+dialog .row,.actions {
+  margin-top:16px;
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap
+}
+
+dialog select {
+  max-width:205px
+}
+
+a {
+  color:inherit
+}
+
+#ruler {
+  position:absolute;
+  pointer-events:none
+}
+
+.status {
+  width:7px;
+  height:7px;
+  background:#9adc60;
+  border-radius:50%
+}
+
+button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible {
+  outline:2px solid #9483ff;
+  outline-offset:2px
+}
+
+@keyframes reveal {
+  from {
+  opacity:.35;
+  transform:translateY(4px)
+}
+
+
+}
+
+@media(max-width:1080px) {
+  main {
+  grid-template-columns:225px minmax(0,1fr) 265px
+}
+
+header {
+  gap:3px;
+  padding:0 9px
+}
+
+strong {
+  margin-right:5px
+}
+
+#cards {
+  gap:6px;
+  padding:0 9px
+}
+
+.card {
+  font-size:11px
+}
+
+
+}
+
+
+@media(max-width:900px) {
+  body {
+  grid-template-rows:auto minmax(0,1fr) 30px
+}
+
+header {
+  flex-wrap:wrap;
+  padding:7px;
+  gap:4px
+}
+
+.mobile {
+  display:flex!important
+}
+
+header .dim {
+  order:3;
+  width:100%;
+  justify-content:center
+}
+
+main {
+  display:flex;
+  flex-direction:column
+}
+
+#stage {
+  flex:1;
+  min-height:130px;
+  order:-1
+}
+
+aside {
+  height:43%;
+  border-top:1px solid var(--line)
+}
+
+body:not(.edit) #right,body.edit #left,.wide {
+  display:none
+}
+
+#cards {
+  grid-template-columns:repeat(auto-fit,minmax(102px,1fr))
+}
+
+.tools {
+  bottom:6px;
+  padding:2px
+}
+
+footer {
+  gap:8px;
+  padding:0 8px
+}
+
+strong {
+  font-size:16px
+}
+
+.cta {
+  padding:0 9px
+}
+
+header .icon {
+  width:25px
+}
+
+#tag {
+  top:-17px
+}
+
+#left section {
+  padding:10px
+}
+
+header i {
+  display:none
+}
+
+
+}
+
+
+@media(prefers-reduced-motion:reduce) {
+  * {
+  animation:none!important;
+  transition:none!important
+}
+
+
+}
+
+
+#inspect {
+  position:absolute;
+  top:14px;
+  left:14px;
+  width:min(332px,90%);
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  box-shadow:0 6px 22px #0004;
+  pointer-events:none;
+  max-height:90%;
+  animation:reveal .14s
+}
+
+#handles .handle {
+  position:absolute;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:#202124;
+  color:white;
+  width:25px;
+  height:25px;
+  border:2px solid #a58aff;
+  cursor:move;
+  touch-action:none
+}
+
+#handles .num {
+  cursor:pointer;
+  background:#5031ce;
+  border-color:white
+}
+
+.variant {
+  margin:6px 6px 0 0
+}
+
+.chip {
+  width:25px;
+  height:25px;
+  border:1px solid var(--muted);
+  border-radius:50%
+}
+
+#panel>section {
+  padding:14px 18px
+}
+
+.card.chosen {
+  animation:reveal .16s
+}
+
+#panel h2 {
+  margin-bottom:6px
+}
+
+#modal:has(#illustration) {
+  width:min(560px,95vw)
+}
+
+#panel input[type=text]:focus {
+  width:140px
+}
+
+.card.chosen svg {
+  filter:drop-shadow(0 0 4px #b9f66822)
+}
+
+
+@media(max-width:380px) {
+  header .dim {
+  gap:2px
+}
+
+header .dim input[type=number] {
+  width:59px;
+  padding:0 4px
+}
+
+header strong {
+  font-size:14px;
+  gap:5px
+}
+
+header strong svg {
+  width:26px;
+  height:26px
+}
+
+header .icon {
+  width:23px
+}
+
+header {
+  gap:1px;
+  padding:4px
+}
+
+header .cta {
+  padding:0 5px
+}
+
+header .dim button {
+  padding:0 4px
+}
+
+.tools {
+  gap:0
+}
+
+.tools i {
+  margin:0
+}
+
+footer {
+  font-size:10px
+}
+
+#panel>section,details,.tabs {
+  padding:12px
+}
+
+main>* {
+  min-width:0
+}
+
+
+}
+
+
+#stage:fullscreen {
+  background-color:var(--base)
+}
+
+.tools button:hover {
+  background:var(--field)
+}
+
+.card {
+  overflow:hidden
+}
+
+.card>svg {
+  flex-shrink:0
+}
+
+#panel label span {
+  max-width:140px
+}
+
+#panel label {
+  flex-wrap:wrap
+}
+
+label input[type=range] {
+  min-width:36px
+}
+
+#error {
+  pointer-events:none
+}
+
+
+#openBrand {
+  width:100%;
+  margin-bottom:10px;
+  background:var(--lime);
+  color:#182217;
+  font-weight:650
+}
+
+#metricsBox {
+  margin-top:12px;
+  border-radius:9px;
+  padding:12px;
+  background:var(--field);
+  line-height:1.55
+}
+
+#specs {
+  white-space:pre-line;
+  font-size:12px;
+  margin:5px 0;
+  font-variant-numeric:tabular-nums
+}
+
+#brand input[type=text] {
+  width:160px
+}
+
+#brand .row label {
+  margin-top:0
+}
+
+#brand .row {
+  justify-content:space-between
+}
+
+#brand label {
+  margin-top:8px
+}
+
+#brand #importIcon {
+  padding:0 12px
+}
+</style>
+<header>
+<strong>
+<svg width="33" height="33" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+<path d="M9 1 5 23M19 1 15 23M1 8H24M0 16H23"/>
+</svg>Lazy Grids</strong>
+<i>
+</i>
+<div class=dim>
+<button id=canvasBtn>Canvas ▾</button>
+<input class=size id=W type=number aria-label=Width>
+<button id=lock>
+</button>
+<input class=size id=H type=number aria-label=Height>px<button id=swap>
+</button>
+</div>
+<div class=grow>
+</div>
+<button id=undo>
+</button>
+<button id=redo>
+</button>
+<i>
+</i>
+<button id=view>
+</button>
+<button id=save>
+</button>
+<button class=cta id=exportBtn>Export</button>
+</header>
+<main>
+<aside id=left>
+<section>
+<h2>Grid library <span class=grow>
+</span>
+<button class=mobile onclick="document.body.classList.add('edit')">Edit →</button>
+</h2>
+<button id=openBrand>◇ &nbsp; Wordmark Studio</button>
+<input id=search type=search placeholder="Search grids…" aria-label="Search grids">
+<select id=cat aria-label=Category>
+</select>
+<div id=purpose>
+</div>
+<div class=row>
+<small id=total>
+</small>
+<span class=grow>
+</span>
+<button id=fav>
+</button>
+<button id=recent>
+</button>
+</div>
+</section>
+<div id=cards>
+</div>
+</aside>
+<div id=stage>
+<div id=paper>
+<span id=tag>
+</span>
+<img id=art hidden alt="">
+<div id=drawing>
+</div>
+<div id=pin hidden>
+</div>
+</div>
+<canvas id=ruler>
+</canvas>
+<div id=error role=alert>
+</div>
+<div class=tools>
+<button id=minus>
+</button>
+<span id=zoom>
+</span>
+<button id=plus>
+</button>
+<button id=fit>
+</button>
+<i>
+</i>
+<button id=upload>
+</button>
+<button id=eye>
+</button>
+<button id=full>
+</button>
+</div>
+</div>
+<aside id=right>
+<div class=tabs>
+<button class=mobile onclick="document.body.classList.remove('edit')">Grids</button>
+<button id=edit>Properties</button>
+<button id=layers>Layers</button>
+</div>
+<div id=panel>
+</div>
+</aside>
+</main>
+<footer>
+<span class=status>
+</span>
+<span id=info>
+</span>
+<span class=grow>
+</span>
+<span id=coords class=wide>
+</span>
+<span id=message role=status>
+</span>
+</footer>
+<dialog id=modal>
+</dialog>
+<input id=photo type=file accept="image/png,image/jpeg,image/webp" hidden>
+<input id=json type=file accept=".json" hidden>
+<script type=module>                                                
+export const phi = (1 + Math.sqrt(5)) / 2;
+export const groups = {
+  Wordmark: 'Auto fit|Icon left|Icon right|Stacked|Type only',
+  Editorial: 'Poster bands|Facing pages|Tri-fold|Z-fold|Gatefold|Dilatational|Transitional|Oblique lattice|Vanishing type',
+  Layout: 'Modular|Columns|Rows|Hierarchical|Baseline|Manuscript|Golden columns|Fibonacci columns|Compound|Page canon|Swiss modules|Responsive|Margin & gutter',
+  Alternative: 'Axial|Diagonal|Diagonal mesh|Radial|Polar|Rings|Diagonal hierarchy',
+  Composition: 'Thirds|Fifths|Phi|Fibonacci spiral|Golden spiral|Golden triangle|Cross|Diagonals|Diagonal method|Rabatment|Baroque|Sinister',
+  Symmetry: 'Armature|14-line harmonic|Root 2|Root 3|Double square|Root 5|Golden rectangle|Silver rectangle',
+  Geometry: 'Square|Isometric|Triangular|Diamond|Hexagonal|Polygon|Vesica piscis|Golden circles|Fibonacci circles|Circle lattice|Bilateral|Cartesian|Custom geometry|Manual guides',
+  Typography: 'Type metrics|4 point|8 point|Pixel|Icon|Letterform|Optical|YouTube safe',
+  Specialized: 'Perspective|Two points|Three points|Trim|Axonometric|Flower of life|Rosette'
+};
+export const names = Object.values(groups).join('|').split('|');
+export const isBrand = (n        ) => groups.Wordmark.split('|').includes(n);
+
+export function brandDefaults() {
+  return {
+    word: 'Solvo',
+    font: 'Arial',
+    bold: true,
+    tracking: 0,
+    ink: '#202329',
+    logo: 'sample',
+    aspect: 1,
+    ratio: 3.6,
+    rise: .98,
+    lower: .73,
+    em: 1.4,
+    capSize: .97,
+    iconSize: 0,
+    manual: 0,
+    space: 0,
+    height: 0,
+    clear: 22,
+    shift: 0,
+    show: true,
+    metrics: true,
+    outline: true,
+    center: false
+  };
+}
+// Compare arrangements in local coordinates before applying the layer transform.
+
+export function lockup(p       , w        , h        ) {
+  let b = p.brand,
+    solo = p.name === 'Type only';
+  function plan(stacked         ) {
+    let factor = solo ? 1 : stacked ? .39 : b.aspect > 1.45 ? .62 : b.aspect < .7 ? .49 : .55;
+    let unit = b.height || factor * 100,
+      ar = solo ? 0 : b.aspect;
+    let pad = b.clear / 100;
+    function size(s        ) {
+      let H = solo ? 0 : s,
+        L = ar * H,
+        T = b.manual || s * unit / 100,
+        B = b.ratio * T,
+        G = solo ? 0 : b.space || s * (stacked ? .22 : .25),
+        P = s * pad;
+      let W = (stacked ? Math.max(L, B) : L + B + G) + 2 * P,
+        V = (stacked ? H + T + G : Math.max(H, T + 2 * Math.abs(b.shift))) + 2 * P;
+      return {
+        H,
+        L,
+        T,
+        B,
+        G,
+        P,
+        W,
+        V
+      };
+    }
+    // Fit by bisection because fixed pixel overrides break uniform scaling.
+    let low = 0,
+      high = Math.max(w, h) * 20;
+    for (let i = 0; i < 54; i++) {
+      let mid = (low + high) / 2,
+        q = size(mid);
+      if (q.W > w || q.V > h) high = mid;else low = mid;
+    }
+    let scale = !solo && b.iconSize ? b.iconSize : low * .92;
+    if (b.manual && solo) scale = Math.min(low, b.manual);
+    let q = size(scale),
+      {
+        L,
+        H,
+        T,
+        B,
+        G,
+        W,
+        V,
+        P
+      } = q,
+      reverse = p.name === 'Icon right';
+    let left = (w - W) / 2 + P,
+      top = (h - V) / 2 + P;
+    let x = stacked ? (w - L) / 2 : reverse ? left + B + G : left,
+      y = stacked ? top : (h - H) / 2;
+    let tx = stacked ? (w - B) / 2 : reverse || solo ? left : left + L + G,
+      ty = stacked ? top + H + G : (h - T) / 2 + b.shift;
+    return {
+      ...q,
+      x,
+      y,
+      tx,
+      ty,
+      stacked,
+      solo,
+      ok: low > 1e-6 && W <= w + .001 && V <= h + .001,
+      score: Math.min(T, H || T)
+    };
+  }
+  let row = plan(false),
+    col = plan(true);
+  let recommend = col.ok && (!row.ok || col.score > row.score * 1.08) ? 'Stacked' : 'Icon left';
+  let selected = p.name === 'Auto fit' ? recommend : p.name,
+    q = selected === 'Stacked' ? col : row;
+  check(q.ok, 'Reduce logo size, word height, gap or vertical shift to fit.');
+  return {
+    ...q,
+    selected,
+    recommend
+  };
+}
+
+export function defaults(name = 'Modular') {
+  return {
+    name,
+    visible: true,
+    color: '#7245ff',
+    accent: '#fa596d',
+    weight: name === 'Pixel' ? .5 : 2,
+    opacity: name === 'Pixel' ? 25 : 100,
+    style: 'Solid',
+    dash: 12,
+    space: 8,
+    rotation: name === 'Diagonal hierarchy' ? 25 : 0,
+    flipX: false,
+    flipY: false,
+    margin: ['Manual guides', 'YouTube safe', 'Page canon', 'Trim'].includes(name) ? 0 : 5,
+    right: 5,
+    bottom: 5,
+    left: 5,
+    linked: true,
+    percent: true,
+    clip: true,
+    border: false,
+    inset: 0,
+    stroke: 3,
+    edge: '#34313d',
+    edgeOpacity: 100,
+    edgeStyle: 'Solid',
+    round: 0,
+    nested: 1,
+    padding: 0,
+    safe: false,
+    showSafe: true,
+    shade: false,
+    crop: false,
+    safePixelsW: 0,
+    safePixelsH: 0,
+    safeW: 80,
+    safeH: 80,
+    safeColor: '#00ac86',
+    cols: 6,
+    rows: 4,
+    gap: 20,
+    gy: 20,
+    cell: 0,
+    height: 0,
+    square: false,
+    align: ['Baseline', 'Type metrics'].includes(name) ? 'Start' : 'Center',
+    mode: 'Blocks',
+    ratios: '',
+    hidden: '',
+    focal: 60,
+    step: 64,
+    offset: name === 'Optical' ? 2 : 0,
+    major: 4,
+    count: 0,
+    angle: name === 'Oblique lattice' ? -30 : 30,
+    x: 50,
+    y: 50,
+    rays: 16,
+    rings: 5,
+    start: 0,
+    sweep: name === 'Dilatational' ? 155 : 360,
+    min: 0,
+    radius: 0,
+    length: 0,
+    ratio: false,
+    depth: 8,
+    boxes: true,
+    curve: true,
+    fit: 'Contain',
+    sides: 6,
+    cap: 70,
+    mid: 45,
+    desc: 20,
+    secondary: true,
+    primary: true,
+    base: 'Feature',
+    ops: '',
+    vGuides: name === 'Manual guides' ? '5' : '',
+    hGuides: name === 'Manual guides' ? '5' : '',
+    shapes: '2,10,10,50,40;3,35,30,20,0',
+    slope: 45,
+    level: 2,
+    snap: true,
+    marks: '',
+    equalArc: 0,
+    reverseCount: 0,
+    frame: false,
+    frameColor: '#ff644d',
+    frameWidth: 2,
+    brand: brandDefaults(),
+    baselines: false,
+    fold: 3
+  };
+}
+
+export function check(ok         , msg        ) {
+  if (!ok) throw Error(msg);
+}
+
+export function area(p       , W        , H        ) {
+  let m = (v        , n        ) => (p.linked ? p.margin : v) * (p.percent ? n / 100 : 1);
+  let x = m(p.left, W),
+    y = m(p.margin, H),
+    w = W - x - m(p.right, W),
+    h = H - y - m(p.bottom, H);
+  let d = p.inset + (p.border ? p.stroke * (2 * p.nested - 1) : 0) + p.padding;
+  check(Math.min(w, h) > 2 * d, 'Reduce margins, border or padding.');
+  return {
+    x,
+    y,
+    w,
+    h,
+    d
+  };
+}
+
+export function tracks(n        , w        , g        , cell        , weights          , align        ) {
+  let sum = weights.reduce((a, b) => a + b, 0),
+    free = w - g * (n - 1),
+    unit = cell || free / sum;
+  check(weights.length === n && weights.every(v => isFinite(v) && v > 0), 'Enter one positive weight per column.');
+  check(unit > 0 && unit * sum <= free + 1e-7, 'Reduce gutter, cell size or track count.');
+  let x = (free - unit * sum) * ({
+    Start: 0,
+    Center: .5,
+    End: 1
+  }[align] ?? 0);
+  return weights.map(a => {
+    let r = [x, a * unit];
+    x += r[1] + g;
+    return r;
+  });
+}
+
+export function layout(p       , w        , h        ) {
+  let cells             = [];
+  if (p.base === 'Feature') {
+    let a = (w - p.gap) * p.focal / 100,
+      b = (h - p.gy * (p.rows - 1)) / p.rows;
+    cells = [[0, 0, a, h]];
+    for (let i = 0; i < p.rows; i++) cells.push([a + p.gap, i * (b + p.gy), w - a - p.gap, b]);
+  } else if (p.base === 'Cover') {
+    let h1 = (h - p.gy) * p.focal / 100,
+      u = (w - p.gap) / 2;
+    cells = [[0, 0, w, h1], [0, h1 + p.gy, u, h - h1 - p.gy], [u + p.gap, h1 + p.gy, u, h - h1 - p.gy]];
+  } else cells = [[0, 0, w, h]];
+  check(cells.every(a => a[2] > 0 && a[3] > 0), 'Reduce block gaps.');
+  if (p.ops) for (let op of p.ops.split(';')) {
+    let [id, axis, val] = op.split(',').map(Number);
+    check(Number.isInteger(id) && id >= 1 && id <= cells.length && [0, 1, 2].includes(axis) && Number.isFinite(val), 'Reset splits before changing layout.');
+    let a = cells[id - 1],
+      b = a.slice();
+    if (axis === 2) {
+      check(Number.isInteger(val) && val >= 1 && val <= cells.length && val !== id, 'Select a different neighbor.');
+      b = cells[val - 1];
+      let same = (x        , y        ) => Math.abs(x - y) < 1e-6;
+      let j = [0, 1].find(j => same(a[1 - j], b[1 - j]) && same(a[3 - j], b[3 - j]) && same(Math.abs(a[j] - b[j]), (a[j] < b[j] ? a : b)[2 + j] + (j ? p.gy : p.gap)));
+      check(j !== undefined, 'Merge only adjacent blocks sharing a complete edge.');
+      let d = j ;
+      a[d] = Math.min(a[d], b[d]);
+      a[d + 2] += b[d + 2] + (d ? p.gy : p.gap);
+      cells.splice(val - 1, 1);
+    } else {
+      let gap = axis ? p.gy : p.gap,
+        size = a[axis + 2] - gap;
+      check(size > 0 && val > 0 && val < 100, 'Decrease the gap or change the split.');
+      a[axis + 2] = size * val / 100;
+      b[axis] += a[axis + 2] + gap;
+      b[axis + 2] = size - a[axis + 2];
+      cells.splice(id, 0, b);
+    }
+  }
+  return cells;
+}
+
+export function geometry(p       , w        , h        ) {
+  const N = p.name,
+    A = Math.PI / 180,
+    X = w * p.x / 100,
+    Y = h * p.y / 100,
+    D = Math.hypot(w, h),
+    R = Math.min(w, h) / 2,
+    M = Math.max(w, h);
+  let paths = ['', ''],
+    k = 0,
+    items = 0,
+    hide = new Set(p.hidden.split(',').map(Number));
+  function add(s        ) {
+    check(++items <= 12000, 'Grid too dense. Increase spacing or reduce dimensions.');
+    if (!hide.has(items)) paths[k] += s;
+  }
+  function line(a        , b        , c        , d        ) {
+    add('M' + a + ' ' + b + 'L' + c + ' ' + d);
+  }
+  function box(a        , b        , c        , d        ) {
+    add('M' + a + ' ' + b + 'h' + c + 'v' + d + 'h' + -c + 'Z');
+  }
+  function arc(x        , y        , r        , start = 0, sweep = 360) {
+    let point = (a        ) => [x + r * Math.cos(a * A), y + r * Math.sin(a * A)].join(' ');
+    let s = 'A' + r + ' ' + r + ' 0 0 1 ';
+    add('M' + point(start) + s + point(start + sweep / 2) + s + point(start + sweep));
+  }
+  function mesh(deg        , step        , n = 0, gap = 0) {
+    let a = Math.cos(deg * A),
+      b = Math.sin(deg * A),
+      t = n ? (n - 1) / 2 : Math.ceil((D + Math.hypot(X - w / 2, Y - h / 2)) / step);
+    check(t <= 5500 && gap < step, 'Increase spacing or reduce the gutter.');
+    for (let i = -t; i <= t; i++) for (let j of gap ? [-gap / 2, gap / 2] : [0]) {
+      let x = X - b * (i * step + j),
+        y = Y + a * (i * step + j),
+        l = D + Math.abs(X) + Math.abs(Y);
+      line(x - a * l, y - b * l, x + a * l, y + b * l);
+    }
+  }
+  // Project each corner onto the opposite diagonal.
+  function arm(x        , y        , u        , v        ) {
+    box(x, y, u, v);
+    line(x, y, x + u, y + v);
+    line(x, y + v, x + u, y);
+    k = 1;
+    let t = u * u / (u * u + v * v);
+    for (let a of [0, 1]) for (let b of [0, 1]) line(x + a * u, y + b * v, x + (a ? 1 - t : t) * u, y + (b ? t : 1 - t) * v);
+  }
+  let c = p.cols,
+    r = p.rows,
+    g = p.gap,
+    f = p.focal / 100,
+    step = p.step,
+    rad = p.radius || R;
+  switch (N) {
+    case 'Auto fit':
+    case 'Icon left':
+    case 'Icon right':
+    case 'Stacked':
+    case 'Type only':
+      {
+        let q = lockup(p, w, h),
+          {
+            x,
+            y,
+            L,
+            H,
+            tx,
+            ty,
+            B,
+            T,
+            W,
+            V
+          } = q;
+        if (!q.solo) box(x, y, L, H);
+        box(tx, ty, B, T);
+        if (p.brand.outline) box((w - W) / 2, (h - V) / 2, W, V);
+        k = 1;
+        if (p.brand.metrics) {
+          let base = ty + T * p.brand.rise;
+          for (let v of [base, base - T * p.brand.lower, base - T * p.brand.capSize]) line(0, v, w, v);
+        }
+        if (p.brand.center) {
+          line(w / 2, 0, w / 2, h);
+          line(0, h / 2, w, h / 2);
+        }
+        break;
+      }
+    case 'Dilatational':
+      for (let i = 1; i <= p.rings; i++) arc(X, Y, rad * i / p.rings, p.start, p.sweep);
+      break;
+    case 'Transitional':
+      for (let i = 0; i < r; i++) {
+        let z = (i + .5) * h / r;
+        add('M0 ' + z + ' C' + w * .35 + ' ' + (z - step) + ' ' + w * .65 + ' ' + (z + step) + ' ' + w + ' ' + z);
+      }
+      break;
+    case 'Facing pages':
+      {
+        let a = w / 2;
+        line(a, 0, a, h);
+        for (let i of [0, 1]) {
+          box(i * a + (i ? 1 : 2) * a / 9, h / 9, 2 * a / 3, 2 * h / 3);
+          k = 1;
+          line(i * a, i ? h : 0, (i + 1) * a, i ? 0 : h);
+        }
+        break;
+      }
+    case 'Tri-fold':
+    case 'Gatefold':
+    case 'Z-fold':
+      {
+        let fs = N === 'Gatefold' ? [.25, .75] : N === 'Tri-fold' ? [(w - 2 * p.fold) / 3 / w, (2 * w - p.fold) / 3 / w] : [1 / 3, 2 / 3];
+        check(fs[0] > 0, 'Reduce fold allowance.');
+        for (let t of fs) line(w * t, 0, w * t, h);
+        if (g) {
+          k = 1;
+          for (let t of fs) {
+            line(w * t - g / 2, 0, w * t - g / 2, h);
+            line(w * t + g / 2, 0, w * t + g / 2, h);
+          }
+        }
+        break;
+      }
+    case 'Poster bands':
+      {
+        let t = h * f;
+        check(t > p.gy && h - t > p.gy, 'Reduce gutter.');
+        box(0, 0, w, t - p.gy / 2);
+        k = 1;
+        for (let [x, u] of tracks(c, w, g, 0, Array(c).fill(1), 'Start')) box(x, t + p.gy / 2, u, h - t - p.gy / 2);
+        break;
+      }
+    case 'Oblique lattice':
+      mesh(p.angle, step);
+      mesh(p.slope, step);
+      break;
+    case 'Vanishing type':
+      for (let i = 0; i <= r; i++) {
+        let t = i / r;
+        line(0, h * t, w, Y + (h * t - Y) * f);
+      }
+      break;
+    case '14-line harmonic':
+      {
+        line(0, 0, w, h);
+        line(w, 0, 0, h);
+        k = 1;
+        for (let x of [0, w]) for (let y of [0, h]) {
+          line(x, y, w - x, h / 2);
+          line(x, y, w / 2, h - y);
+          line(x, h / 2, w / 2, y);
+        }
+        break;
+      }
+    case 'Fibonacci spiral':
+      {
+        check(p.boxes || p.curve, 'Enable the spiral or construction boxes.');
+        check(p.depth >= 2, 'Use at least two Fibonacci squares.');
+        let sizes = [1, 1];
+        while (sizes.length < Math.max(2, p.depth)) sizes.push(sizes.at(-1)  + sizes.at(-2) );
+        let u = sizes.at(-1) ,
+          v = u + sizes.at(-2) ,
+          scale = (p.fit === 'Contain' ? Math.min : Math.max)(w / v, h / u);
+        let a = (w - v * scale) / 2,
+          b = (h - u * scale) / 2,
+          U = v * scale,
+          V = u * scale;
+        sizes.reverse().forEach((side, i) => {
+          let q = side * scale,
+            dir = i % 4,
+            x = a + (dir === 2 ? U - q : 0),
+            y = b + (dir === 3 ? V - q : 0);
+          if (p.boxes) {
+            k = 1;
+            box(x, y, q, q);
+          }
+          if (p.curve) {
+            k = 0;
+            arc(x + (dir === 0 || dir === 3 ? q : 0), y + (dir < 2 ? q : 0), q, 180 + i * 90, 90);
+          }
+          if (dir === 0) a += q;
+          if (dir === 1) b += q;
+          if (dir % 2) V -= q;else U -= q;
+        });
+        break;
+      }
+    case 'Swiss modules':
+    case 'Responsive':
+    case 'Margin & gutter':
+      {
+        let n = N === 'Responsive' ? w < 600 ? 4 : w < 1000 ? 8 : 12 : c;
+        let xs = tracks(n, w, g, 0, Array(n).fill(1), 'Start');
+        for (let [x, u] of xs) box(x, 0, u, h);
+        k = 1;
+        if (N === 'Swiss modules') {
+          let ys = tracks(r, h, p.gy, 0, Array(r).fill(1), 'Start');
+          for (let [y, v] of ys) {
+            line(0, y, w, y);
+            line(0, y + v, w, y + v);
+          }
+          if (p.baselines) for (let [top, v] of ys) for (let y = top + step; y < top + v - 1e-6; y += step) line(0, y, w, y);
+        } else box(0, 0, w, h);
+        break;
+      }
+    case 'Diagonal hierarchy':
+    case 'Hierarchical':
+      {
+        let blocks = layout(p, w, h);
+        blocks.forEach(([x, y, u, v], i) => {
+          k = i ? 1 : 0;
+          box(x, y, u, v);
+        });
+        break;
+      }
+    case 'Letterform':
+    case 'Optical':
+      {
+        let baseline = h * .8;
+        check(p.cap > p.mid && p.cap <= 80 && p.desc <= 20, 'Keep cap above x-height and fit within the 80/20 line box.');
+        for (let z of [0, -p.cap, -p.mid, p.desc]) line(0, baseline + h * z / 100, w, baseline + h * z / 100);
+        k = 1;
+        if (N === 'Letterform') for (let i = 0; i <= c; i++) line(w * i / c, 0, w * i / c, h);else for (let z of [p.offset, -p.cap * h / 100 - p.offset, -p.mid * h / 100 - p.offset]) line(0, baseline + z, w, baseline + z);
+        break;
+      }
+    case 'YouTube safe':
+      {
+        let scale = Math.min(w / 2048, h / 1152);
+        box((w - 2048 * scale) / 2, (h - 1152 * scale) / 2, 2048 * scale, 1152 * scale);
+        k = 1;
+        box((w - 1235 * scale) / 2, (h - 338 * scale) / 2, 1235 * scale, 338 * scale);
+        break;
+      }
+    case 'Axonometric':
+      mesh(p.angle, step);
+      mesh(180 - p.slope, step);
+      k = 1;
+      mesh(90, step);
+      break;
+    case 'Flower of life':
+      {
+        let q = R / (2 * p.level + 1);
+        for (let i = -p.level; i <= p.level; i++) for (let j = -p.level; j <= p.level; j++) {
+          if (Math.abs(i + j) <= p.level) {
+            k = i || j ? 1 : 0;
+            arc(X + (2 * i + j) * q / 2, Y + j * q * Math.sqrt(3) / 2, q);
+          }
+        }
+        break;
+      }
+    case 'Rosette':
+      {
+        for (let i = 0; i < p.rays; i++) {
+          let t = i * Math.PI * 2 / p.rays;
+          arc(X + rad * .5 * Math.cos(t), Y + rad * .5 * Math.sin(t), rad * .5);
+        }
+        k = 1;
+        arc(X, Y, rad);
+        break;
+      }
+    case 'Custom geometry':
+      {
+        for (let row of p.shapes.split(';')) {
+          let [kind, x, y, u, v] = row.split(',').map(Number);
+          check([kind, x, y, u, v].every(Number.isFinite) && [1, 2, 3].includes(kind) && Math.max(...[x, y, u, v].map(Math.abs)) <= 32768, 'Use 1,x,y,x2,y2 or 2,x,y,width,height or 3,x,y,radius,0.');
+          if (kind === 1) line(x, y, u, v);else if (kind === 2) {
+            check(u > 0 && v > 0, 'Use positive sides.');
+            box(x, y, u, v);
+          } else {
+            check(u > 0, 'Use positive radius.');
+            arc(x, y, u);
+          }
+        }
+        break;
+      }
+    case 'Manual guides':
+      {
+        for (let [i, list] of [p.vGuides, p.hGuides].entries()) {
+          k = i;
+          if (list.trim()) for (let value of list.split(',')) {
+            let t = Number(value);
+            check(Number.isFinite(t) && t >= 0 && t <= (i ? h : w), 'Guide outside live area.');
+            if (i) line(0, t, w, t);else line(t, 0, t, h);
+          }
+        }
+        break;
+      }
+    case 'Columns':
+    case 'Rows':
+    case 'Modular':
+    case 'Golden columns':
+    case 'Fibonacci columns':
+    case 'Compound':
+      {
+        if (N === 'Rows') c = 1;
+        if (N !== 'Modular' && N !== 'Rows') r = 1;
+        let weights = Array(c).fill(1);
+        if (N === 'Golden columns') weights = weights.map((_, i) => phi ** i);else if (N === 'Fibonacci columns') {
+          for (let i = 2; i < c; i++) weights[i] = weights[i - 1] + weights[i - 2];
+        } else if (p.ratios && N !== 'Rows' && !(N === 'Modular' && p.square)) weights = p.ratios.split(',').map(Number);
+        let size = p.square && N === 'Modular' ? Math.min((w - g * (c - 1)) / c, (h - p.gy * (r - 1)) / r) : 0;
+        let xs = tracks(c, w, g, size || p.cell, weights, p.align),
+          ys = tracks(r, h, p.gy, size || p.height, Array(r).fill(1), p.align);
+        if (p.mode === 'Blocks') {
+          for (let [y, b] of ys) for (let [x, a] of xs) box(x, y, a, b);
+        } else {
+          for (let x of new Set(xs.flatMap(([x, a]) => [x, x + a]))) line(x, 0, x, h);
+          k = 1;
+          for (let y of new Set(ys.flatMap(([y, b]) => [y, y + b]))) line(0, y, w, y);
+        }
+        if (N === 'Compound') {
+          k = 1;
+          for (let i = 1; i < p.rows; i++) line(w * i / p.rows, 0, w * i / p.rows, h);
+        }
+        break;
+      }
+    case 'Manuscript':
+      box(0, 0, w, h);
+      break;
+    case 'Page canon':
+      box(w / 9, h / 9, 2 * w / 3, 2 * h / 3);
+      k = 1;
+      line(0, 0, w, h);
+      break;
+    case 'Type metrics':
+    case 'Baseline':
+      {
+        let n = p.count || Math.floor((h - p.offset) / step) + 1;
+        check(n > 0 && p.offset + (n - 1) * step <= h, 'Adjust baseline count or offset.');
+        let slack = h - p.offset - (n - 1) * step;
+        for (let i = 0; i < n; i++) {
+          let y = p.offset + i * step + slack * (p.align === 'Start' ? 0 : p.align === 'Center' ? .5 : 1);
+          k = i % p.major ? 1 : 0;
+          line(0, y, w, y);
+          if (N === 'Type metrics') {
+            k = 1;
+            for (let v of [-p.cap, -p.mid, p.desc]) line(0, y + step * v / 100, w, y + step * v / 100);
+          }
+        }
+        break;
+      }
+    case 'Axial':
+      {
+        let a = Math.cos(A * p.angle),
+          b = Math.sin(A * p.angle),
+          l = (p.length || R) / 2;
+        line(X - 3 * D * a, Y - 3 * D * b, X + 3 * D * a, Y + 3 * D * b);
+        k = 1;
+        for (let i = 0; i < c; i++) {
+          let t = p.marks ? p.marks.split(',').map(Number)[i] : (i - (c - 1) / 2) * step;
+          check(Number.isFinite(t), 'Provide one position per crossbar.');
+          let x = X + t * a,
+            y = Y + t * b;
+          line(x - l * b, y + l * a, x + l * b, y - l * a);
+        }
+        break;
+      }
+    case 'Diagonal':
+    case 'Diagonal mesh':
+      mesh(p.angle, step, p.count, g);
+      if (N === 'Diagonal mesh') {
+        k = 1;
+        mesh(p.angle + 90, step, p.reverseCount || p.count, g);
+      }
+      break;
+    case 'Radial':
+    case 'Polar':
+    case 'Rings':
+      if (p.equalArc && N !== 'Radial') rad = p.min + p.equalArc * p.rings;
+      if (N !== 'Rings') for (let i = 0; i < p.rays + (p.sweep < 360 ? 1 : 0); i++) {
+        let a = A * (p.start + p.sweep * i / p.rays),
+          l = p.length || (N === 'Polar' ? rad : 3 * D);
+        line(X + p.min * Math.cos(a), Y + p.min * Math.sin(a), X + l * Math.cos(a), Y + l * Math.sin(a));
+      }
+      if (N !== 'Radial') {
+        check(rad > p.min, 'Increase outer radius.');
+        k = N === 'Polar' ? 1 : 0;
+        for (let i = 1; i <= p.rings; i++) arc(X, Y, p.min + (rad - p.min) * (p.ratio ? phi ** (i - p.rings) : i / p.rings), p.start, p.sweep);
+      }
+      break;
+    case 'Thirds':
+    case 'Fifths':
+    case 'Cross':
+    case 'Phi':
+      {
+        let n = N === 'Thirds' ? 3 : N === 'Fifths' ? 5 : N === 'Cross' ? 2 : 3;
+        for (let i = 1; i < n; i++) {
+          let t = N === 'Phi' ? i === 1 ? 1 - 1 / phi : 1 / phi : i / n;
+          line(w * t, 0, w * t, h);
+          line(0, h * t, w, h * t);
+        }
+        break;
+      }
+    case 'Golden spiral':
+      {
+        check(p.boxes || p.curve, 'Enable the spiral or construction boxes.');
+        let u = (p.fit === 'Contain' ? Math.min : Math.max)(w / phi, h),
+          x = (w - phi * u) / 2,
+          y = (h - u) / 2;
+        let a = x,
+          b = y,
+          U = u * phi,
+          V = u;
+        if (p.boxes) {
+          k = 1;
+          box(a, b, U, V);
+          for (let i = 0; i < p.depth; i++) {
+            let q = Math.min(U, V);
+            switch (i % 4) {
+              case 0:
+                box(a, b, q, q);
+                a += q;
+                U -= q;
+                break;
+              case 1:
+                box(a, b, q, q);
+                b += q;
+                V -= q;
+                break;
+              case 2:
+                U -= q;
+                box(a + U, b, q, q);
+                break;
+              case 3:
+                V -= q;
+                box(a, b + V, q, q);
+            }
+          }
+        }
+        if (p.curve) {
+          k = 0;
+          let ox = x + u / (1 - phi ** -4),
+            oy = y + u / phi / (1 - phi ** -4),
+            dx = x - ox,
+            dy = y + u - oy,
+            s = '';
+          for (let i = 0; i <= p.depth * 96; i++) {
+            let t = i / 96,
+              l = phi ** -t,
+              z = t * Math.PI / 2;
+            s += (i ? 'L' : 'M') + (ox + l * (dx * Math.cos(z) - dy * Math.sin(z))) + ' ' + (oy + l * (dx * Math.sin(z) + dy * Math.cos(z)));
+          }
+          add(s);
+        }
+        break;
+      }
+    case 'Golden triangle':
+      {
+        let t = w * w / (D * D);
+        line(0, 0, w, h);
+        k = 1;
+        line(w, 0, t * w, t * h);
+        line(0, h, (1 - t) * w, (1 - t) * h);
+        break;
+      }
+    case 'Diagonal method':
+      for (let a of [0, 1]) for (let b of [0, 1]) line(w * a, h * b, w * a + (1 - 2 * a) * 2 * R, h * b + (1 - 2 * b) * 2 * R);
+      break;
+    case 'Rabatment':
+      for (let t of [2 * R, M - 2 * R]) w > h ? line(t, 0, t, h) : line(0, t, w, t);
+      break;
+    case 'Baroque':
+    case 'Sinister':
+    case 'Diagonals':
+      if (N !== 'Sinister') line(0, h, w, 0);
+      if (N !== 'Baroque') line(0, 0, w, h);
+      break;
+    case 'Armature':
+      arm(0, 0, w, h);
+      break;
+    case 'Root 2':
+    case 'Root 3':
+    case 'Root 5':
+    case 'Double square':
+    case 'Golden rectangle':
+    case 'Silver rectangle':
+      {
+        let q = N.startsWith('Root') ? Math.sqrt(+N.slice(-1)) : N === 'Double square' ? 2 : N === 'Golden rectangle' ? phi : 1 + Math.SQRT2;
+        if (h > w) q = 1 / q;
+        let b = Math.min(h, w / q);
+        arm((w - q * b) / 2, (h - b) / 2, q * b, b);
+        break;
+      }
+    case 'Square':
+    case 'Pixel':
+    case '4 point':
+    case '8 point':
+    case 'Icon':
+      {
+        let t = N === 'Pixel' ? 1 : N === 'Square' ? step : N === 'Icon' ? R / 6 : parseInt(N);
+        for (let x = 0; x <= w; x += t) line(x, 0, x, h);
+        for (let y = 0; y <= h; y += t) line(0, y, w, y);
+        if (N === 'Icon') {
+          k = 1;
+          arc(w / 2, h / 2, R);
+          arc(w / 2, h / 2, R * .75);
+        }
+        break;
+      }
+    case 'Diamond':
+      mesh(45, step);
+      mesh(-45, step);
+      break;
+    case 'Triangular':
+    case 'Isometric':
+      for (let a of [0, 60, 120]) mesh(a + (N === 'Isometric' ? 30 : 0), step);
+      break;
+    case 'Hexagonal':
+    case 'Polygon':
+      {
+        function polygon(x        , y        , r        , n        ) {
+          let d = '';
+          for (let i = 0; i < n; i++) {
+            let t = 2 * Math.PI * i / n;
+            d += (i ? 'L' : 'M') + (x + r * Math.cos(t)) + ' ' + (y + r * Math.sin(t));
+          }
+          add(d + 'Z');
+        }
+        if (N === 'Polygon') polygon(X, Y, rad, p.sides);else for (let i = 0; i <= w / (1.5 * step) + 1; i++) for (let j = -1; j <= h / (Math.sqrt(3) * step) + 1; j++) polygon(i * 1.5 * step, (j + i % 2 / 2) * Math.sqrt(3) * step, step, 6);
+        break;
+      }
+    case 'Vesica piscis':
+      {
+        let t = Math.min(w / 3, h / 2);
+        arc(w / 2 - t / 2, h / 2, t);
+        arc(w / 2 + t / 2, h / 2, t);
+        break;
+      }
+    case 'Circle lattice':
+      for (let i = 0; i < w; i += step) for (let j = 0; j < h; j += step) arc(i + step / 2, j + step / 2, step / 2);
+      break;
+    case 'Golden circles':
+    case 'Fibonacci circles':
+      {
+        let a = 1,
+          b = 2;
+        for (let i = 0; i < p.rings; i++) {
+          arc(X, Y, rad / (N === 'Golden circles' ? phi ** i : a));
+          [a, b] = [b, a + b];
+        }
+        break;
+      }
+    case 'Cartesian':
+      {
+        line(X, 0, X, h);
+        line(0, Y, w, Y);
+        k = 1;
+        for (let i = Math.ceil(-X / step); X + i * step <= w; i++) if (i) line(X + i * step, 0, X + i * step, h);
+        for (let i = Math.ceil(-Y / step); Y + i * step <= h; i++) if (i) line(0, Y + i * step, w, Y + i * step);
+        break;
+      }
+    case 'Bilateral':
+      line(X, 0, X, h);
+      break;
+    case 'Trim':
+      box(0, 0, w, h);
+      check(R > step, 'Reduce trim inset.');
+      k = 1;
+      box(step, step, w - step * 2, h - step * 2);
+      break;
+    default:
+      for (let [a, b] of N === 'Perspective' ? [[X, Y]] : N === 'Two points' ? [[X - w, Y], [X + w, Y]] : [[X - w, Y], [X + w, Y], [X, Y - h]]) {
+        for (let i = 0; i <= c; i++) {
+          line(a, b, w * i / c, h);
+          if (b >= 0) line(a, b, w * i / c, 0);
+        }
+        k = 1;
+      }
+  }
+  return paths;
+}
+
+
+const memo = new Map                  ();
+
+export function render(p       , W        , H        , id        , preview = false) {
+  let {
+      x,
+      y,
+      w,
+      h,
+      d
+    } = area(p, W, H),
+    a = w - 2 * d,
+    b = h - 2 * d,
+    s = p.safePixelsW || W * p.safeW / 100,
+    t = p.safePixelsH || H * p.safeH / 100;
+  check(!p.safe || s <= W && t <= H, 'Safe area exceeds the canvas.');
+  let key = JSON.stringify([a, b, p]),
+    paths = memo.get(key);
+  if (!paths) {
+    paths = geometry(p, a, b);
+    if (memo.size >= 24) memo.delete(memo.keys().next().value );
+    memo.set(key, paths);
+  }
+  function rect(x        , y        , w        , h        , r = 0) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '"/>';
+  }
+  function pen(color        , v        , o        , style        ) {
+    return 'fill="none" stroke="' + color + '" stroke-width="' + v + '" opacity="' + o / 100 + '" ' + (style === 'Solid' ? '' : 'stroke-dasharray="' + (style === 'Dotted' ? '0' : p.dash) + ' ' + (style === 'Dotted' ? p.space + v : p.space) + '" stroke-linecap="' + (style === 'Dotted' ? 'round' : 'butt') + '"');
+  }
+  let safe = rect((W - s) / 2, (H - t) / 2, s, t),
+    clip = rect(x + d, y + d, a, b, Math.max(0, p.round - d));
+  let out = '<defs><clipPath id="b' + id + '">' + clip + '</clipPath><clipPath id="s' + id + '">' + safe + '</clipPath></defs>';
+  if (p.safe && p.shade && preview) out += '<path fill="#161822" opacity=".25" fill-rule="evenodd" d="M0 0H' + W + 'V' + H + 'H0Z M' + (W - s) / 2 + ' ' + (H - t) / 2 + 'h' + s + 'v' + t + 'h-' + s + 'Z"/>';
+  out += '<g ' + (p.safe && p.crop ? 'clip-path="url(#s' + id + ')"' : '') + '><g ' + (p.clip ? 'clip-path="url(#b' + id + ')"' : '') + '><g transform="translate(' + (x + w / 2) + ' ' + (y + h / 2) + ') rotate(' + p.rotation + ') scale(' + (p.flipX ? -1 : 1) + ' ' + (p.flipY ? -1 : 1) + ') translate(' + -a / 2 + ' ' + -b / 2 + ')">';
+  paths.forEach((path, i) => {
+    if (path && (i ? p.secondary : p.primary)) out += '<path ' + pen(i ? p.accent : p.color, p.weight, p.opacity, p.style) + ' d="' + path + '"/>';
+  });
+  out += '</g></g></g>';
+  if (p.frame) out += '<g ' + pen(p.frameColor, p.frameWidth, 100, 'Solid') + '>' + rect(p.frameWidth / 2, p.frameWidth / 2, Math.max(0, W - p.frameWidth), Math.max(0, H - p.frameWidth)) + '</g>';
+  if (p.border) for (let i = 0; i < p.nested; i++) {
+    let e = p.inset + p.stroke * (.5 + 2 * i);
+    out += '<g ' + pen(p.edge, p.stroke, p.edgeOpacity, p.edgeStyle) + '>' + rect(x + e, y + e, w - e * 2, h - e * 2, Math.max(0, p.round - e)) + '</g>';
+  }
+  if (p.safe && p.showSafe) out += '<g ' + pen(p.safeColor, p.weight, 100, 'Dashed') + '>' + safe + '</g>';
+  return out;
+}
+
+export function svg(W        , H        , layers         , preview = false) {
+  check(Number.isInteger(W) && Number.isInteger(H) && W >= 1 && H >= 1 && W <= 32768 && H <= 32768, 'Use whole dimensions from 1 to 32,768 px.');
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' + layers.map((p, i) => p.visible ? render(p, W, H, String(i), preview) : '').join('') + '</svg>';
+}
+
+const methods = {
+  'Auto fit': 'Compare side-by-side and stacked layouts using the visible logo and measured word. The guides adapt as you type.',
+  'Icon left': 'Place the name to the right of the symbol, centered on the visible letter height.',
+  'Icon right': 'Use a trailing symbol with a clear gap after the last letter.',
+  Stacked: 'Center the symbol above the name. Adjust the gap and letter height independently.',
+  'Type only': 'Build a standalone wordmark with a measured text box, cap height, x-height and baseline.',
+  'Poster bands': 'A feature band above a row of equal editorial columns.',
+  'Facing pages': 'Two mirrored ninths-based frames around a central spine.',
+  'Tri-fold': 'A shorter tuck panel and two equal panels. Confirm tuck allowance with your printer.',
+  'Z-fold': 'Three equal accordion panels with optional fold clearance.',
+  Gatefold: 'Quarter-width side panels fold toward the middle half.',
+  Dilatational: 'Set type along a sequence of expanding circular arcs.',
+  Transitional: 'Repeated flowing cubic baselines for expressive text.',
+  'Oblique lattice': 'Two independently angled line families with equal spacing.',
+  'Vanishing type': 'Compress line separation toward one side for a perspective headline.',
+  Modular: 'Columns × rows, with independent gaps. For square cells use the smaller available pitch after subtracting gaps. Clear weights for equal squares.',
+  Columns: 'Widths follow positive weights divided by their sum after subtracting gutters. Fixed width sets the unit per weight.',
+  Rows: 'Subtract (row count − 1) vertical gaps and divide the rest equally, or set a fixed height.',
+  Hierarchical: 'Flexible layout. A percentage of the usable width becomes one feature block. The remainder is divided into equal rows.',
+  Baseline: 'Line i lies at offset + i × spacing. An interval selects major lines.',
+  Manuscript: 'One text frame follows the inset area. Disable clipping to show both halves of its stroke.',
+  'Golden columns': 'Successive column weights increase by φ = (1 + √5) / 2. Large counts create very narrow columns.',
+  'Fibonacci columns': 'Weights start at 1, 1 and continue with the sum of the last two. Use small counts.',
+  Compound: 'Overlay a second division of the width on the column grid. Rows controls this second count.',
+  'Page canon': 'Nine-part page variant. A 6/9 × 6/9 text area starts one ninth in from the top and left. Set margins to zero to use the page itself.',
+  Axial: 'Flexible layout. Crossbars are centered at regular distances on a rotated axis. Drag its origin.',
+  Diagonal: 'Rotate parallel lines about the origin. Spacing is measured perpendicular to the lines. A gutter makes paired guides.',
+  'Diagonal mesh': 'Intersect two diagonal families at 90°. Spacing and paired gutters apply to both.',
+  Radial: 'Divide a sweep into equal angular intervals and project rays from the origin. Use 90° for a quadrant.',
+  Polar: 'Combine radial divisions with circular arcs. Radius defaults to half the shorter side.',
+  Rings: 'Arc radii increase linearly or by powers of φ over the radial span. Set a partial sweep for open arcs.',
+  Thirds: 'Split both axes at 1/3 and 2/3. Intersections suggest subject placement.',
+  Fifths: 'Draw a line every fifth of each dimension, excluding edges.',
+  Phi: 'Golden ratio grid. Place guides at 1/φ and 1 − 1/φ on each axis.',
+  'Golden spiral': 'Radius varies as φ^(−2θ/π) relative to its start. The path samples 96 points per quarter turn. Cover crops a proportional rectangle.',
+  'Golden triangle': 'One diagonal and the perpendicular projections of the two opposite corners. Flip for the other direction.',
+  Cross: 'Centered horizontal and vertical lines create equal quadrants.',
+  Diagonals: 'Connect opposite corners in both directions.',
+  'Diagonal method': 'A 45° line from each corner extends by the shorter side along both axes.',
+  Rabatment: 'Make a square at each end using the shorter side. On a square the guides coincide with the edges.',
+  Baroque: 'Connect bottom left to top right.',
+  Sinister: 'Connect top left to bottom right.',
+  Armature: 'Cross both diagonals and project perpendiculars from each corner onto the opposite diagonal.',
+  Square: 'Equal horizontal and vertical pixel pitches. The last cells may be cropped.',
+  Isometric: 'Three equidistant families at 30°, 90° and 150°.',
+  Triangular: 'Equidistant lines at 0°, 60° and 120° form equilateral triangles.',
+  Diamond: 'Two equally spaced families at ±45°.',
+  Hexagonal: 'Flat-top regular hexagons of side s. Centers advance by 1.5s across and √3s down with alternate columns staggered.',
+  Polygon: 'Regular polygon with vertices spaced by 360° / sides on one circle.',
+  'Vesica piscis': 'Two circles with center separation equal to their radius. The radius is min(width / 3, height / 2).',
+  'Golden circles': 'Divide each successive radius by φ.',
+  'Fibonacci circles': 'Divide the largest radius by 1, 2, 3, 5, 8 and subsequent Fibonacci numbers.',
+  'Circle lattice': 'A square lattice with circles of diameter equal to the spacing.',
+  Bilateral: 'Vertical mirror axis at the chosen horizontal percentage. Rotate for other orientations.',
+  'Type metrics': 'Cap, x-height and descender offsets are percentages of the baseline pitch. These are manual guides, independent of font metrics.',
+  '4 point': 'A square lattice with 4 px spacing. Points here refer to UI spacing units.',
+  '8 point': 'A square lattice with 8 px spacing. Points here refer to UI spacing units.',
+  Pixel: 'One line per pixel boundary. Zoom above 400% to see individual lines. At native PNG resolution the pitch is a single pixel and produces an even tint. Use SVG to preserve the lines.',
+  Icon: 'Divide the shorter side into 12 units and overlay centered circles at 100% and 75% of the inscribed radius.',
+  Perspective: 'Connect one vanishing point to equal subdivisions of the upper and lower edges.',
+  'Two points': 'Two vanishing points lie one width either side of the origin. Connect to subdivisions on the top and bottom.',
+  'Three points': 'Add a third point one height above the origin. This is a fan construction, not a calibrated projection.',
+  Trim: 'Inset the bleed frame by the spacing to get the trim box. Set zero margins to align bleed to the canvas.'
+};
+for (let [n, r] of Object.entries({
+  'Root 2': '√2',
+  'Root 3': '√3',
+  'Root 5': '√5',
+  'Double square': '2',
+  'Golden rectangle': 'φ',
+  'Silver rectangle': '1 + √2'
+})) methods[n] = 'Fit a centered ' + r + ' to 1 rectangle along the long side. ' + methods.Armature;
+Object.assign(methods, {
+  Cartesian: 'Choose the origin and pitch. The primary axes pass through the origin, and secondary parallel guides repeat at multiples of the pitch.',
+  '14-line harmonic': 'Two corner diagonals, eight lines from corners to opposite edge midpoints and four joining adjacent midpoints. Useful for examining alignment in paintings.',
+  'Fibonacci spiral': 'Tile consecutive Fibonacci squares from largest to smallest. Connect true quarter circles with matching tangents. This finite construction approximates a golden spiral.',
+  'Swiss modules': 'Swiss-style layout with columns and rows. Optional baselines restart inside each row.',
+  Responsive: 'A fluid column example with four columns below 600 live pixels, eight below 1000, and twelve above. These are configurable layout conventions, not device standards.',
+  'Margin & gutter': 'Outline the live rectangle and place equal tracks separated by the chosen gutter.',
+  'Diagonal hierarchy': 'Build an editable block layout and rotate about its center. Clipping trims the corners. Reduce the angle for more usable space.',
+  'Letterform': 'Construct a manual type line box with baseline at 80% of the height, metric guides and equal horizontal divisions.',
+  Optical: 'Place overshoot guides beyond cap, x-height and baseline. Set optical compensation in pixels to suit the font.',
+  'YouTube safe': 'Fit the 2048 × 1152 reference frame and center the 1235 × 338 text and logo area. Use 2560 × 1440 and zero margins for a channel banner.',
+  Axonometric: 'Verticals with two families of oblique lines. Adjust the two angles independently.',
+  'Flower of life': 'Hexagonal shells of equal circles with center pitch equal to radius. A decorative compass construction.',
+  Rosette: 'Rotate circles of half the outer radius around their shared point. Angular pitch is 360° divided by petal count.',
+  'Custom geometry': 'Local pixel coordinates, separated by semicolons. 1,x,y,x2,y2 for lines, 2,x,y,width,height for rectangles and 3,x,y,radius,0 for circles.',
+  'Manual guides': 'Enter comma-separated offsets in local pixels or drag a handle. Snap to edges, centers, and intersections with other visible grid axes. Hold Alt for free movement.'
+});
+const sources = {
+  Wordmark: ['Brand lockups', 'https://my.clevelandclinic.org/onbrand/guidelines/design/using-our-logo'],
+  Editorial: ['IBM grid', 'https://www.ibm.com/design/language/2x-grid/'],
+  '14-line harmonic': ['Karen Halbert · Harmonic armature', 'https://karenhalbert.com/pdf_artdetails.cfm?id=1501'],
+  'Fibonacci spiral': ['Mathematics · Fibonacci construction', 'https://www.mdpi.com/2227-7390/12/2/201'],
+  'YouTube safe': ['YouTube Help · Banner dimensions', 'https://support.google.com/youtube/answer/10456525'],
+  Layout: ['IBM Design Language · Grid', 'https://www.ibm.com/design/language/2x-grid/'],
+  Composition: ['MathWorld · Golden rectangle', 'https://mathworld.wolfram.com/GoldenRectangle.html'],
+  Geometry: ['MathWorld · Regular polygon', 'https://mathworld.wolfram.com/RegularPolygon.html'],
+  Alternative: ['MathWorld · Polar coordinates', 'https://mathworld.wolfram.com/PolarCoordinates.html'],
+  Typography: ['IBM Design Language · Grid', 'https://www.ibm.com/design/language/2x-grid/'],
+  Symmetry: ['MathWorld · Rectangle', 'https://mathworld.wolfram.com/Rectangle.html'],
+  Specialized: ['MathWorld · Geometry', 'https://mathworld.wolfram.com/Geometry.html']
+};
+
+function variants(n) {
+  if (/Polar|Rings|Radial/.test(n)) return [['Centered', {
+    x: 50,
+    y: 50,
+    sweep: 360
+  }], ['Corner', {
+    x: 0,
+    y: 0,
+    start: 0,
+    sweep: 90
+  }], ['Off-center', {
+    x: 35,
+    y: 60,
+    sweep: 360
+  }], ['Half circle', {
+    x: 50,
+    y: 85,
+    start: 180,
+    sweep: 180
+  }]];
+  if (n === 'Axial') return [['Vertical', {
+    angle: 90,
+    x: 50
+  }], ['Horizontal', {
+    angle: 0,
+    y: 50
+  }], ['Offset diagonal', {
+    angle: 35,
+    x: 32
+  }]];
+  if (n === 'Hierarchical' || n === 'Diagonal hierarchy') return ['Feature', 'Cover', 'Blank'].map(base => [base, {
+    base
+  }]);
+  if (n === 'Columns' || n === 'Modular') return [['Equal', {
+    cols: 4,
+    ratios: ''
+  }], ['Asymmetric', {
+    cols: 3,
+    ratios: '2,1,1',
+    square: false
+  }], ['Twelve columns', {
+    cols: 12,
+    ratios: ''
+  }]];
+  if (n.includes('Diagonal') && ['Diagonal', 'Diagonal mesh'].includes(n)) return [['Parallel bands', {
+    angle: 35,
+    gap: 12
+  }], ['Single lines', {
+    angle: 45,
+    gap: 0
+  }], ['Reverse', {
+    angle: -30,
+    gap: 10
+  }]];
+  return [['Original', {
+    rotation: 0,
+    flipX: false,
+    flipY: false
+  }], ['Mirror', {
+    flipX: true
+  }], ['Turn 90°', {
+    rotation: 90
+  }], ['Invert vertically', {
+    flipY: true
+  }]];
+}
+const shortcuts = {
+  'golden ratio': 'Phi',
+  'van de graaf': 'Page canon',
+  'tschichold': 'Page canon',
+  'diagonal column': 'Diagonal',
+  'diagonal modular': 'Diagonal mesh',
+  'perpendicular': 'Diagonal mesh',
+  'offset axial': 'Axial',
+  'corner radial': 'Radial',
+  'off-center radial': 'Radial',
+  'partial radial': 'Radial',
+  'centered radial': 'Radial',
+  'concentric circle': 'Rings',
+  'dynamic symmetry': 'Armature',
+  '14-line armature': '14-line harmonic',
+  'harmonic armature': '14-line harmonic',
+  'diamond grid': 'Diamond',
+  'diagonal hierarchical': 'Diagonal hierarchy',
+  'typography baseline': 'Baseline',
+  'x height': 'Type metrics',
+  'optical alignment': 'Optical',
+  'construction grid': 'Custom geometry',
+  'circular construction': 'Circle lattice',
+  'center cross': 'Cross',
+  'quadrant grid': 'Cross',
+  'centered radial': 'Radial',
+  'golden ratio circle': 'Golden circles',
+  'golden ratio column': 'Golden columns',
+  'fibonacci circle': 'Fibonacci circles',
+  'fibonacci column': 'Fibonacci columns',
+  'margin and gutter': 'Margin & gutter',
+  'platform safe': 'YouTube safe',
+  'print bleed': 'Trim',
+  'one-point': 'Perspective',
+  'two-point': 'Two points',
+  'three-point': 'Three points',
+  '14 line': '14-line harmonic',
+  'root 4': 'Double square',
+  'rotational symmetry': 'Radial',
+  'rectangular': 'Modular',
+  'ascender': 'Type metrics',
+  'descender': 'Type metrics',
+  'cap height': 'Type metrics',
+  'x-height': 'Type metrics',
+  'sacred geometry': 'Flower of life',
+  'bleed': 'Trim',
+  'reciprocal': 'Armature',
+  'cross diagonal': 'Diagonals',
+  'centered symmetry': 'Cross',
+  'asymmetric': 'Columns',
+  'spiral fibonacci': 'Fibonacci spiral'
+};
+
+function aliases(name) {
+  return Object.keys(shortcuts).filter(k => shortcuts[k] === name).join(' ');
+}
+export { methods, sources, variants, aliases };
+
+let revision = 0;
+
+async function densePreview(body, scale, W, H) {
+  let current = ++revision,
+    canvas = $('dense');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.id = 'dense';
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+    paper.insertBefore(canvas, $('pin'));
+  }
+  canvas.hidden = true;
+  if (hidden || body.length < 30000 || W * scale > 3800 || H * scale > 3800) return;
+  let width = Math.max(1, Math.ceil(W * scale * devicePixelRatio)),
+    height = Math.max(1, Math.ceil(H * scale * devicePixelRatio));
+  if (width * height > 12000000) return;
+  let img = new Image(),
+    url = URL.createObjectURL(new Blob([body.replace('width="' + W + '" height="' + H + '"', 'width="' + width + '" height="' + height + '" preserveAspectRatio="none"')], {
+      type: 'image/svg+xml'
+    }));
+  try {
+    img.src = url;
+    await img.decode();
+    if (current !== revision) return;
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+    canvas.hidden = false;
+    $('drawing').hidden = true;
+  } catch {} finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function encodeWorker(img, w, h) {
+  if (!window.OffscreenCanvas || !window.Worker || !window.createImageBitmap) return null;
+  let worker, url, bitmap, timeout;
+  try {
+    let code = 'onmessage=async({data})=>{try{let c=new OffscreenCanvas(data.width,data.height);c.getContext("2d",{alpha:true}).drawImage(data,0,0);data.close();postMessage(await c.convertToBlob({type:"image/png"}))}catch{postMessage(null)}}';
+    url = URL.createObjectURL(new Blob([code], {
+      type: 'text/javascript'
+    }));
+    worker = new Worker(url);
+    bitmap = await createImageBitmap(img);
+    return await new Promise((resolve, reject) => {
+      worker.onmessage = e => resolve(e.data);
+      worker.onerror = reject;
+      timeout = setTimeout(() => resolve(null), 30000);
+      worker.postMessage(bitmap, [bitmap]);
+    });
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+    worker?.terminate();
+    bitmap?.close();
+    if (url) URL.revokeObjectURL(url);
+  }
+}
+
+function mountExtras(p) {
+  let n = p.name;
+  const target = $('panel').querySelector('section'),
+    src = sources[n] || sources[category(n)];
+  target.insertAdjacentHTML('beforeend', '<div class=actions><button id=example>View example</button><button id=variant>Variations</button></div>');
+  $('example').onclick = () => showExample(n);
+  $('variant').onclick = () => {
+    let choices = variants(n);
+    dialog('Variations', choices.map(([label], i) => '<button class=variant data-v="' + i + '">' + label + '</button>').join('') + '<p>Applies a starting arrangement to this layer.</p>');
+    modal.querySelectorAll('[data-v]').forEach(btn => btn.onclick = () => {
+      modal.close();
+      change(() => {
+        Object.assign(p, choices[btn.dataset.v][1]);
+        if (p.base) p.ops = '';
+      });
+    });
+  };
+  for (let el of $('panel').querySelectorAll('details')) if (el.firstChild.textContent === 'Construction notes') el.lastChild.insertAdjacentHTML('beforeend', '<p>Related reading · <a target=_blank rel=noopener href="' + src[1] + '">' + src[0] + '</a></p>');
+  if ($('blocks')) {
+    $('blocks').innerHTML = '<p>Block numbers appear on the preview. Merge neighbors that share a full edge.</p><label>Block<input id=bid type=number min=1 value=1></label><label>Split %<input type=number id=portion value=50 min=1 max=99></label><div class=actions><button id=vertical>Split ↔</button><button id=horizontal>Split ↕</button></div><label>Neighbor<input id=neighbor type=number value=2 min=1></label><div class=actions><button id=join>Merge</button><button id=clean>Reset splits</button></div>';
+    ['vertical', 'horizontal', 'join'].forEach((id, i) => $(id).onclick = () => {
+      let op = [$('bid').value, i, i === 2 ? $('neighbor').value : $('portion').value].join(','),
+        ops = [p.ops, op].filter(Boolean).join(';');
+      try {
+        check(ops.length <= 350, 'Block operation limit reached.');
+        svg(state.W, state.H, [{
+          ...p,
+          visible: true,
+          ops
+        }]);
+        change(() => p.ops = ops);
+      } catch (e) {
+        $('error').textContent = e.message;
+      }
+    });
+    $('clean').onclick = () => change(() => p.ops = '');
+  }
+  if ($('guides')) {
+    $('guides').innerHTML = '<p>Drag the circular handles. Alt disables snapping.</p><div class=actions><button id=va>+ Vertical</button><button id=ha>+ Horizontal</button><button id=clearG>Clear</button></div>';
+    for (let [id, key] of [['va', 'vGuides'], ['ha', 'hGuides']]) $(id).onclick = () => change(() => {
+      let q = area(p, state.W, state.H),
+        size = (id === 'va' ? q.w : q.h) - 2 * q.d;
+      let values = p[key] ? p[key].split(',') : [];
+      let val = Math.round(size / (values.length + 2) * 100) / 100;
+      while (values.includes(String(val)) && val > 0) val = Math.max(0, val - 1);
+      let list = [...values, val].join(',');
+      if (list.length <= 350) p[key] = list;
+    });
+    $('clearG').onclick = () => change(() => {
+      p.vGuides = '';
+      p.hGuides = '';
+    });
+  }
+  if ($('shapeEdit')) {
+    $('shapeEdit').innerHTML = '<label>Shape<select id=primitive>' + opt(['Line', 'Box', 'Circle']) + '</select></label>' + ['X', 'Y', 'X₂ / W / R', 'Y₂ / H'].map((v, i) => '<label>' + v + '<input type=number id=s' + i + ' value="' + [10, 10, 100, 100][i] + '"></label>').join('') + '<div class=actions><button id=append>Add</button><button id=replace>Replace all</button></div>';
+    for (let id of ['append', 'replace']) $(id).onclick = () => {
+      let row = [$('primitive').selectedIndex + 1, ...[0, 1, 2, 3].map(i => +$('s' + i).value)].join(','),
+        data = id === 'append' ? p.shapes + ';' + row : row;
+      if (data.length <= 350) change(() => p.shapes = data);
+    };
+  }
+}
+
+function extrasDraw(p, W, H, scale) {
+  let node = $('handles');
+  if (!node) {
+    node = document.createElement('div');
+    node.id = 'handles';
+    paper.append(node);
+  }
+  if (!guideDrag) node.replaceChildren();
+  if (!p.visible || hidden || guideDrag) return;
+  let q = area(p, W, H),
+    w = q.w - 2 * q.d,
+    h = q.h - 2 * q.d,
+    a = p.rotation * Math.PI / 180,
+    c = Math.cos(a),
+    s = Math.sin(a);
+  function place(el, x, y) {
+    let u = (x - w / 2) * (p.flipX ? -1 : 1),
+      v = (y - h / 2) * (p.flipY ? -1 : 1);
+    el.style.left = (q.x + q.w / 2 + c * u - s * v) * scale + 'px';
+    el.style.top = (q.y + q.h / 2 + s * u + c * v) * scale + 'px';
+    node.append(el);
+  }
+  if (['Hierarchical', 'Diagonal hierarchy'].includes(p.name)) layout(p, w, h).forEach(([x, y, u, v], i) => {
+    let el = document.createElement('button');
+    el.className = 'handle num';
+    el.textContent = i + 1;
+    el.title = 'Select block ' + (i + 1);
+    place(el, x + u / 2, y + v / 2);
+    el.onclick = () => {
+      layerTab = false;
+      panel();
+      $('bid').value = i + 1;
+      $('bid').closest('details').open = true;
+      $('bid').focus();
+    };
+  });
+  if (p.name === 'Axial') {
+    let el = document.createElement('button'),
+      t = p.angle * Math.PI / 180,
+      r = Math.min(w, h) * .32;
+    el.className = 'handle';
+    el.title = 'Rotate axis';
+    el.textContent = '↻';
+    place(el, w * p.x / 100 + r * Math.cos(t), h * p.y / 100 + r * Math.sin(t));
+    el.onpointerdown = e => begin(e, el, 'angle', 0);
+  }
+  if (p.name === 'Manual guides') for (let key of ['vGuides', 'hGuides']) if (p[key]) p[key].split(',').forEach((v, i) => {
+    let el = document.createElement('button');
+    el.className = 'handle';
+    el.title = 'Move guide · Delete to remove';
+    el.textContent = key === 'vGuides' ? '↔' : '↕';
+    place(el, key === 'vGuides' ? +v : w * .07, key === 'hGuides' ? +v : h * .07);
+    el.onpointerdown = e => begin(e, el, key, i);
+    el.onkeydown = e => {
+      if (e.key === 'Delete') change(() => p[key] = p[key].split(',').filter((_, j) => i !== j).join(','));
+    };
+  });
+  function begin(e, el, key, i) {
+    e.stopPropagation();
+    remember();
+    guideDrag = true;
+    el.setPointerCapture(e.pointerId);
+    el.onpointermove = ev => {
+      let b = paper.getBoundingClientRect(),
+        dx = (ev.clientX - b.left) / scale - q.x - q.w / 2,
+        dy = (ev.clientY - b.top) / scale - q.y - q.h / 2;
+      let x = w / 2 + (dx * c + dy * s) * (p.flipX ? -1 : 1),
+        y = h / 2 + (dy * c - dx * s) * (p.flipY ? -1 : 1);
+      if (key === 'angle') p.angle = Math.round(Math.atan2(y - h * p.y / 100, x - w * p.x / 100) * 180 / Math.PI);else {
+        let vertical = key === 'vGuides',
+          max = vertical ? w : h,
+          val = Math.max(0, Math.min(max, vertical ? x : y)),
+          list = p[key].split(',');
+        if (p.snap && !ev.altKey) {
+          let points = [0, max / 2, max];
+          for (let l of state.list) if (l.visible && l !== p && l.rotation === 0 && p.rotation === 0) {
+            let box = area(l, W, H),
+              start = (vertical ? box.x - q.x : box.y - q.y) + box.d - q.d,
+              span = (vertical ? box.w : box.h) - 2 * box.d;
+            points.push(start, start + span / 2, start + span);
+            if (['Modular', 'Columns', 'Rows'].includes(l.name) && !l.ratios && !l.square && !l.cell && !l.height) {
+              let m = vertical ? l.name === 'Rows' ? 1 : l.cols : l.name === 'Columns' ? 1 : l.rows;
+              for (let [pos, size] of tracks(m, span, vertical ? l.gap : l.gy, 0, Array(m).fill(1), 'Start')) points.push(start + pos, start + pos + size);
+            }
+          }
+          let nearest = points.filter(t => t >= 0 && t <= max).sort((a, b) => Math.abs(a - val) - Math.abs(b - val))[0];
+          if (Math.abs(nearest - val) * scale < 8) val = nearest;
+        }
+        list[i] = Math.min(max, Math.round(val * 1000) / 1000);
+        p[key] = list.join(',');
+      }
+      el.style.left = ev.clientX - b.left + 'px';
+      el.style.top = ev.clientY - b.top + 'px';
+      schedule();
+    };
+    el.onlostpointercapture = () => {
+      guideDrag = false;
+      el.onpointermove = null;
+      panel();
+      draw();
+      persist();
+    };
+  }
+}
+let guideDrag = false;
+
+const $ = id => document.getElementById(id),
+  clone = structuredClone;
+const icons = {
+  undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
+  redo: 'M15 5l6 6-6 6m6-6H10a6 6 0 0 0-6 6v2',
+  swap: 'M3 7h18l-4-4M21 17H3l4 4',
+  lock: 'M6 10h12v11H6ZM8 10V6a4 4 0 0 1 8 0v4',
+  unlock: 'M6 10h12v11H6ZM8 10V6a4 4 0 0 1 8 0',
+  minus: 'M5 12h14',
+  plus: 'M5 12h14M12 5v14',
+  fit: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 9h8v6H8Z',
+  full: 'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',
+  upload: 'M3 4h18v16H3ZM3 17l6-6 5 5 3-3 4 4M15 8h1',
+  eye: 'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  save: 'M4 3h13l3 3v15H4ZM8 3v6h8V3M8 21v-8h8v8',
+  view: 'M2 7h20M2 17h20M7 4v6m10 4v6',
+  fav: 'M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z',
+  recent: 'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v6l4 2',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6'
+};
+
+function icon(key) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + icons[key] + '"/></svg>';
+}
+
+function bind(id, title, fn, key = id) {
+  let el = $(id);
+  el.className = 'icon';
+  el.title = title;
+  el.setAttribute('aria-label', title);
+  el.innerHTML = icon(key);
+  el.onclick = fn;
+}
+const fresh = () => ({
+  W: 1600,
+  H: 1000,
+  i: 0,
+  list: [defaults()],
+  lock: false
+});
+let state = fresh(),
+  prefs = {
+    favs: [],
+    recent: [],
+    saved: [],
+    looks: [],
+    light: false,
+    bg: '#ffffff',
+    checker: false,
+    rulers: false,
+    xy: true
+  },
+  past = [],
+  future = [],
+  layerTab = false,
+  pan = [0, 0],
+  z = 0,
+  scale = 1,
+  drag,
+  frame,
+  artURL,
+  hidden = false,
+  valid = false,
+  last = '',
+  lastTime = 0;
+try {
+  let cache = JSON.parse(localStorage.lazyGrids);
+  state = cache.state;
+  Object.assign(prefs, cache.prefs);
+} catch {}
+
+function persist() {
+  try {
+    localStorage.lazyGrids = JSON.stringify({
+      state,
+      prefs
+    });
+  } catch {
+    $('message').textContent = 'Storage unavailable';
+  }
+}
+const active = () => state.list[state.i],
+  stage = $('stage'),
+  paper = $('paper'),
+  modal = $('modal');
+
+function remember(key = '') {
+  if (!key || key !== last || Date.now() - lastTime > 600) {
+    past.push(clone(state));
+    if (past.length > 80) past.shift();
+  }
+  last = key;
+  lastTime = Date.now();
+  future = [];
+}
+
+function historyMove(from, to) {
+  if (from.length) {
+    to.push(state);
+    state = from.pop();
+    last = '';
+    refresh();
+  }
+}
+
+function change(fn) {
+  remember();
+  fn();
+  refresh();
+}
+
+function draw() {
+  let {
+      W,
+      H,
+      list
+    } = state,
+    p = active();
+  valid = false;
+  try {
+    let body = svg(W, H, list, true);
+    scale = z || Math.min((stage.clientWidth - 64) / W, (stage.clientHeight - 120) / H);
+    scale = Math.max(.0001, scale);
+    let l = (stage.clientWidth - W * scale) / 2 + pan[0],
+      t = (stage.clientHeight - H * scale) / 2 + pan[1] - 15;
+    Object.assign(paper.style, {
+      left: l + 'px',
+      top: t + 'px',
+      width: W * scale + 'px',
+      height: H * scale + 'px',
+      background: prefs.checker ? 'repeating-conic-gradient(#ccc 0 25%,white 0 50%) 0 0/20px 20px' : prefs.bg
+    });
+    let old = $('drawing').querySelector('path'),
+      prev = old?.getAttribute('d');
+    $('drawing').innerHTML = body;
+    brandPreview(p, W, H);
+    let next = $('drawing').querySelector('path'),
+      newD = next?.getAttribute('d');
+    if (prev && newD && prev !== newD && prev.length < 4000 && newD.length < 4000 && ['gap', 'gy', 'margin', 'padding', 'cell', 'height', 'focal'].includes(last) && prev.replace(/[^a-z]/gi, '') === newD.replace(/[^a-z]/gi, '') && !matchMedia('(prefers-reduced-motion: reduce)').matches) next.animate([{
+      d: 'path("' + prev + '")'
+    }, {
+      d: 'path("' + newD + '")'
+    }], {
+      duration: 115,
+      easing: 'ease-out'
+    });
+    $('drawing').hidden = hidden && !isBrand(p.name);
+    if (hidden && isBrand(p.name)) $('drawing').querySelectorAll('path[stroke],g[stroke]').forEach(el => el.style.visibility = 'hidden');
+    densePreview(body, scale, W, H);
+    extrasDraw(p, W, H, scale);
+    $('tag').textContent = W + ' × ' + H + ' px';
+    $('zoom').textContent = +(scale * 100).toFixed(1) + '%';
+    $('info').textContent = p.name + '  /  ' + W + ' × ' + H + ' px';
+    let pin = $('pin');
+    pin.hidden = hidden || !p.visible || !origin(p.name);
+    if (!pin.hidden) {
+      let {
+          x,
+          y,
+          w,
+          h,
+          d
+        } = area(p, W, H),
+        a = p.rotation * Math.PI / 180,
+        u = (p.x / 100 - .5) * (w - 2 * d) * (p.flipX ? -1 : 1),
+        v = (p.y / 100 - .5) * (h - 2 * d) * (p.flipY ? -1 : 1);
+      pin.style.left = (x + w / 2 + u * Math.cos(a) - v * Math.sin(a)) * scale + 'px';
+      pin.style.top = (y + h / 2 + u * Math.sin(a) + v * Math.cos(a)) * scale + 'px';
+    }
+    let cv = $('ruler');
+    cv.hidden = !prefs.rulers;
+    if (prefs.rulers) {
+      cv.width = stage.clientWidth;
+      cv.height = stage.clientHeight;
+      let ctx = cv.getContext('2d');
+      ctx.fillStyle = '#242529';
+      ctx.fillRect(0, 0, cv.width, 18);
+      ctx.fillRect(0, 0, 18, cv.height);
+      ctx.fillStyle = '#ddd';
+      let jump = Math.max(1, Math.ceil(55 / scale / 10) * 10);
+      for (let i = 0; i <= W; i += jump) ctx.fillText(i, l + i * scale, 13);
+      ctx.rotate(-Math.PI / 2);
+      for (let i = 0; i <= H; i += jump) ctx.fillText(i, -t - i * scale, 13);
+    }
+    $('error').textContent = '';
+    valid = true;
+  } catch (e) {
+    $('error').textContent = e.message;
+    revision++;
+    if ($('dense')) $('dense').hidden = true;
+    if ($('handles')) $('handles').replaceChildren();
+    $('drawing').innerHTML = '';
+    $('pin').hidden = true;
+  }
+  $('exportBtn').disabled = !valid;
+  $('undo').disabled = !past.length;
+  $('redo').disabled = !future.length;
+}
+
+function schedule() {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(draw);
+}
+
+function fit() {
+  pan = [0, 0];
+  z = 0;
+  draw();
+}
+
+function zoom(q) {
+  z = Math.min(100, Math.max(.0001, scale * q));
+  draw();
+}
+bind('fit', 'Fit canvas', fit);
+bind('plus', 'Zoom in', () => zoom(1.25));
+bind('minus', 'Zoom out', () => zoom(.8));
+bind('undo', 'Undo', () => historyMove(past, future));
+bind('redo', 'Redo', () => historyMove(future, past));
+bind('swap', 'Swap dimensions', () => change(() => {
+  [state.W, state.H] = [state.H, state.W];
+  z = 0;
+}));
+bind('upload', 'Open local artwork', () => $('photo').click());
+$('photo').onchange = e => {
+  let file = e.target.files[0];
+  if (file) {
+    URL.revokeObjectURL(artURL);
+    $('art').src = artURL = URL.createObjectURL(file);
+    $('art').hidden = false;
+    e.target.value = '';
+  }
+};
+bind('eye', 'Toggle grid overlay', () => {
+  hidden = !hidden;
+  draw();
+  $('message').textContent = hidden ? 'Overlay hidden' : '';
+});
+bind('full', 'Fullscreen', () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen());
+new ResizeObserver(schedule).observe(stage);
+stage.onwheel = e => {
+  e.preventDefault();
+  zoom(e.deltaY > 0 ? .9 : 1.11);
+};
+stage.onpointerdown = e => {
+  if (e.target.closest('button,.tools,.handle')) return;
+  stage.setPointerCapture(e.pointerId);
+  drag = [e.clientX, e.clientY, ...pan, e.target === $('pin')];
+  if (drag[4]) remember();
+};
+stage.onpointermove = e => {
+  let b = paper.getBoundingClientRect(),
+    x = (e.clientX - b.left) / scale,
+    y = (e.clientY - b.top) / scale;
+  if (prefs.xy) $('coords').textContent = 'X ' + Math.round(x) + '   Y ' + Math.round(y);
+  if (!drag) return;
+  if (drag[4]) {
+    let p = active(),
+      q = area(p, state.W, state.H),
+      a = -p.rotation * Math.PI / 180,
+      u = x - q.x - q.w / 2,
+      v = y - q.y - q.h / 2;
+    let val = t => Math.min(200, Math.max(-100, Math.round(50 + t * 100)));
+    p.x = val((u * Math.cos(a) - v * Math.sin(a)) / (q.w - 2 * q.d) * (p.flipX ? -1 : 1));
+    p.y = val((u * Math.sin(a) + v * Math.cos(a)) / (q.h - 2 * q.d) * (p.flipY ? -1 : 1));
+    if (p.snap && !e.altKey) for (let key of ['x', 'y']) for (let m of [0, 50, 100]) if (Math.abs(p[key] - m) <= 2) p[key] = m;
+  } else pan = [drag[2] + e.clientX - drag[0], drag[3] + e.clientY - drag[1]];
+  schedule();
+};
+stage.onlostpointercapture = () => {
+  if (drag?.[4]) panel();
+  drag = null;
+  persist();
+};
+for (let key of ['W', 'H']) $(key).oninput = e => {
+  let v = +e.target.value,
+    other = key === 'W' ? 'H' : 'W';
+  if (!Number.isInteger(v) || v < 1 || v > 32768) {
+    $('error').textContent = 'Enter 1 to 32,768 whole pixels.';
+    $('exportBtn').disabled = true;
+    return;
+  }
+  remember(key);
+  if (state.lock) $(other).value = state[other] = Math.max(1, Math.round(v * state[other] / state[key]));
+  state[key] = v;
+  z = 0;
+  pan = [0, 0];
+  schedule();
+  persist();
+};
+const opt = (values, v) => values.map(a => '<option ' + (v === a ? 'selected' : '') + '>' + a + '</option>').join('');
+const origin = n => /Axial|Diagonal$|Diagonal mesh|Radial|Polar|Rings|Polygon|circles|Bilateral|Perspective|points|Rosette|Flower|Cartesian/.test(n);
+const guide = {
+  Wordmark: 'Size the name to the visible symbol. Export guides independently.',
+  Editorial: 'Flexible print and type layouts. Confirm folding tolerances with the printer.',
+  Layout: 'Divide the live area after subtracting gutters. Use for editorial pages, posters and interface layouts.',
+  Alternative: 'Use an axis or polar origin to organize directional compositions for posters and badges.',
+  Composition: 'Use intersections and diagonals to position focal points in photographs and banners.',
+  Symmetry: 'Construct a fitted rectangle with crossing diagonals and perpendiculars from each corner. Useful for page proportions.',
+  Geometry: 'Equal distances, angles or radius progressions provide repeatable logo construction guides.',
+  Typography: 'Use a consistent pixel rhythm for type or interface elements.',
+  Specialized: 'Construction aids for illustration and production layouts.'
+};
+const category = n => Object.keys(groups).find(k => groups[k].split('|').includes(n));
+const tips = {
+  Modular: 'Align image and text blocks. Each width is (live width − total gutters) ÷ columns.',
+  Columns: 'Divide the usable width by the sum of weights. Enter comma-separated weights for asymmetric columns.',
+  Hierarchical: 'One feature block and a stack of supporting blocks. Flip to move the feature.',
+  Axial: 'Drag the axis origin. Guides meet the axis at 90°.',
+  Polar: 'Drag the origin to position spokes and rings.',
+  Phi: 'The golden ratio places guides at 38.2% and 61.8%.',
+  'Golden spiral': 'Logarithmic spiral sampled every 0.9375°. Radius shrinks by φ per quarter turn.',
+  Baseline: 'Place lines at offset + index × spacing. Accent marks minor lines.',
+  'Page canon': 'Nine-part page canon. Mirror horizontally for a facing page.',
+  Thirds: 'Divide each side into three equal parts. Place subjects near crossings.',
+  Trim: 'Outer bleed box and an inset trim line. Set margins to zero for full bleed.'
+};
+let thumbs = {},
+  goals = {
+    Wordmark: 'Auto fit|Icon left|Stacked|Type only',
+    Logo: 'Polygon|Golden circles|Isometric|Vesica piscis',
+    Poster: 'Hierarchical|Axial|Modular',
+    Banner: 'Thirds|Columns|Phi',
+    Thumbnail: 'Thirds|Diagonals',
+    Social: 'Modular|Polar',
+    Editorial: 'Columns|Page canon|Baseline',
+    Typography: 'Type metrics|Baseline',
+    Packaging: 'Trim|Modular',
+    Interface: '8 point|Columns|Icon'
+  };
+$('cat').innerHTML = opt(['Layout', ...Object.keys(groups).filter(n => n !== 'Layout'), 'All grids', 'Favorites', 'Recent', 'Recommended']);
+
+function library() {
+  let cat = $('cat').value,
+    q = $('search').value.toLowerCase(),
+    goal = $('goal')?.value || 'Logo';
+  let structure = $('structure')?.value || 'Automatic';
+  let recommendation = {
+    Symmetric: 'Bilateral',
+    Directional: 'Axial',
+    Organic: 'Golden spiral',
+    Structured: 'Modular'
+  }[structure];
+  let arr = q || cat === 'All grids' ? names : cat === 'Favorites' ? prefs.favs : cat === 'Recent' ? prefs.recent : cat === 'Recommended' ? [...new Set([Math.min(state.W, state.H) < 128 ? 'Icon' : state.W > state.H * 1.5 ? 'Columns' : state.W === state.H ? 'Square' : 'Modular', ...(recommendation ? [recommendation] : []), ...goals[goal].split('|')])] : groups[cat].split('|');
+  arr = arr.filter(n => (n + ' ' + aliases(n) + ' ' + category(n) + ' ' + ({
+    Phi: 'golden ratio',
+    Thirds: 'rule of thirds',
+    Cross: 'quadrant center',
+    Polar: 'radial',
+    Columns: 'asymmetric responsive',
+    'Page canon': 'van de graaf tschichold'
+  }[n] || '')).toLowerCase().includes(q.replace(/ grid$/, '')));
+  $('purpose').innerHTML = cat === 'Recommended' ? '<select id=goal aria-label=Purpose>' + opt(Object.keys(goals), goal) + '</select><select aria-label=Structure id=structure>' + opt(['Automatic', 'Symmetric', 'Directional', 'Organic', 'Structured'], structure) + '</select><p>' + arr[0] + ' suits this ' + (Math.min(state.W, state.H) < 128 ? 'small' : state.W > state.H * 1.5 ? 'wide' : state.W === state.H ? 'square' : 'rectangular') + ' canvas. ' + (recommendation ? recommendation + ' gives a ' + structure.toLowerCase() + ' structure. ' : '') + 'Other picks suit ' + goal.toLowerCase() + '.</p>' : '';
+  if ($('goal')) $('structure').onchange = $('goal').onchange = library;
+  $('total').textContent = arr.length + ' grids';
+  $('cards').innerHTML = arr.map(n => {
+    if (!thumbs[n]) {
+      let p = {
+        ...defaults(n),
+        vGuides: '25,75',
+        hGuides: '35',
+        weight: n === 'Pixel' ? .45 : 1.65,
+        step: 12,
+        gap: 4,
+        gy: 4,
+        cols: 4,
+        rows: 3,
+        color: 'currentColor',
+        accent: 'currentColor',
+        rays: 12,
+        rings: 4
+      };
+      thumbs[n] = '<svg viewBox="0 0 100 70">' + render(p, 100, 70, 'T' + names.indexOf(n)) + '</svg>';
+    }
+    return '<button class="card ' + (n === active().name ? 'chosen' : '') + '" data-name="' + n + '" title="' + category(n) + ' · ' + methods[n] + ' · ' + variants(n).map(a => a[0]).join(' / ') + ' · ' + guide[category(n)] + '">' + thumbs[n] + n + '</button>';
+  }).join('') || '<p>No matching grids.</p>';
+  $('fav').style.color = prefs.favs.includes(active().name) ? '#ef7397' : '';
+}
+$('search').oninput = library;
+$('cat').onchange = () => {
+  $('search').value = '';
+  library();
+};
+bind('fav', 'Favorite current grid', () => {
+  let n = active().name;
+  prefs.favs = prefs.favs.includes(n) ? prefs.favs.filter(a => a !== n) : [n, ...prefs.favs];
+  library();
+  persist();
+});
+bind('recent', 'Recently selected', () => {
+  $('cat').value = 'Recent';
+  $('cat').onchange();
+});
+const look = 'color accent weight opacity style dash space'.split(' ');
+
+function pick(obj, keys) {
+  return Object.fromEntries(keys.map(k => [k, obj[k]]));
+}
+const boundary = Object.keys(defaults()).slice(12, Object.keys(defaults()).indexOf('cols')).concat(['frame', 'frameColor', 'frameWidth']);
+$('cards').onclick = e => {
+  let n = e.target.closest('button')?.dataset.name;
+  if (!n) return;
+  change(() => {
+    let p = active();
+    state.list[state.i] = {
+      ...defaults(n),
+      ...pick(p, [...look, ...boundary]),
+      ...(['Manual guides', 'YouTube safe', 'Page canon', 'Trim'].includes(p.name) && p.margin === 0 ? {
+        margin: 5,
+        percent: true
+      } : {}),
+      ...(['Manual guides', 'YouTube safe', 'Page canon', 'Trim'].includes(n) ? {
+        margin: 0,
+        linked: true,
+        padding: 0,
+        inset: 0,
+        border: false
+      } : {})
+    };
+    if (isBrand(n) && isBrand(p.name)) {
+      active().brand = clone(p.brand);
+      if (n === 'Stacked' || n === 'Auto fit') active().brand.shift = 0;
+    }
+    if (isBrand(n)) brandMeasure(active().brand);
+    if (n === 'Pixel') {
+      active().weight = .5;
+      active().opacity = 25;
+    } else if (p.name === 'Pixel' && p.weight === .5) {
+      active().weight = 2;
+      if (p.opacity === 25) active().opacity = 100;
+    }
+    if (n === 'Custom geometry') active().shapes = '2,' + [.15 * state.W, .15 * state.H, .6 * state.W, .6 * state.H].map(Math.round).join(',') + ';3,' + [.45 * state.W, .45 * state.H, .3 * Math.min(state.W, state.H), 0].map(Math.round).join(',');
+    if (n === 'Manual guides') {
+      active().vGuides = String(state.W / 2);
+      active().hGuides = String(state.H / 2);
+    }
+    if (Math.min(state.W, state.H) < 160) Object.assign(active(), {
+      gap: 0,
+      gy: 0
+    });
+    prefs.recent = [n, ...prefs.recent.filter(a => a !== n)].slice(0, 12);
+    layerTab = false;
+    hidden = false;
+    document.body.classList.add('edit');
+    $('right').scrollTop = 0;
+  });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('drawing').animate([{
+    opacity: .25
+  }, {
+    opacity: 1
+  }], {
+    duration: 180
+  });
+};
+$('edit').onclick = () => {
+  layerTab = false;
+  panel();
+};
+$('layers').onclick = () => {
+  layerTab = true;
+  panel();
+};
+
+let opened = new Set(['Geometry', 'Appearance']);
+const bounds = {},
+  styles = ['Solid', 'Dashed', 'Dotted'];
+
+function panel() {
+  let P = $('panel'),
+    p = active(),
+    N = p.name;
+  stage.ondrop = null;
+  stage.ondragover = null;
+  $('layers').textContent = 'Layers · ' + state.list.length;
+  $('layers').className = layerTab ? 'on' : '';
+  $('edit').className = layerTab ? '' : 'on';
+  if (layerTab) {
+    P.innerHTML = '<section><h2>Grid layers</h2><small>Select a layer, then choose a library grid to replace it. Last layer draws on top.</small>' + state.list.map((a, i) => '<div class="row actions"><button data-select="' + i + '" class="grow ' + (i === state.i ? 'on' : '') + '">' + (i + 1) + ' · ' + a.name + '</button><button data-show="' + i + '">' + (a.visible ? 'Hide' : 'Show') + '</button></div>').join('') + '<div class=actions><button id=add>Add layer</button><button id=dup>Duplicate</button><button id=del>Delete</button><button id=down>Move up</button><button id=up>Move down</button></div></section>';
+    P.querySelectorAll('[data-select]').forEach(el => el.onclick = () => {
+      state.i = +el.dataset.select;
+      refresh();
+    });
+    P.querySelectorAll('[data-show]').forEach(el => el.onclick = () => change(() => {
+      let a = state.list[+el.dataset.show];
+      a.visible = !a.visible;
+    }));
+    for (let id of ['add', 'dup']) {
+      $(id).disabled = state.list.length >= 10;
+      $(id).onclick = () => change(() => {
+        state.list.push(id === 'add' ? defaults('Thirds') : clone(p));
+        state.i = state.list.length - 1;
+      });
+    }
+    $('del').disabled = state.list.length === 1;
+    $('del').onclick = () => change(() => {
+      state.list.splice(state.i, 1);
+      state.i = Math.max(0, state.i - 1);
+    });
+    for (let id of ['up', 'down']) {
+      let i = state.i + (id === 'up' ? 1 : -1);
+      $(id).disabled = !state.list[i];
+      $(id).onclick = () => change(() => {
+        state.list[state.i] = state.list[i];
+        state.list[i] = p;
+        state.i = i;
+      });
+    }
+    return;
+  }
+  function field(key, label, min = 0, max = 32768, step = 1) {
+    let v = p[key],
+      d = ' data-k="' + key + '" aria-label="' + label + '" ',
+      html = '';
+    bounds[key] = [min, max, step];
+    if (Array.isArray(min)) html = '<select ' + d + '>' + opt(min, v) + '</select>';else if (typeof v === 'boolean') html = '<input type=checkbox ' + d + (v ? 'checked' : '') + '>';else if (typeof v === 'string') html = (v.startsWith('#') ? '<input type=color ' + d + ' value="' + v + '">' : '') + '<input type=text ' + d + ' value="' + v + '" placeholder="' + (key === 'hidden' ? '1,3,5' : key === 'ratios' ? '1,2,1' : 'HEX / RGB / HSL') + '">';else {
+      let attr = d + ' min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"';
+      html = (max <= 1000 ? '<input type=range ' + attr + '>' : '') + '<input type=number ' + attr + '>';
+    }
+    return '<label><span>' + label + '</span>' + html + '</label>';
+  }
+  let F = field,
+    sec = (title, body) => '<details ' + (opened.has(title) ? 'open' : '') + '><summary>' + title + '</summary><div>' + body + '</div></details>';
+  let geo = '',
+    cols = F('cols', 'Columns', 1, 64),
+    rows = F('rows', 'Rows', 1, 64),
+    gx = F('gap', 'Gutter X', 0, 500),
+    gy = F('gy', 'Gutter Y', 0, 500),
+    step = F('step', 'Spacing', 1, 1000),
+    angle = F('angle', 'Angle °', -180, 180),
+    count = F('count', 'Count · 0 auto', 0, 10000),
+    rad = F('radius', 'Radius · 0 auto'),
+    len = F('length', 'Length · 0 auto'),
+    rings = F('rings', 'Rings', 1, 100);
+  if (/^(Columns|Rows|Modular|Compound|Golden columns|Fibonacci columns)$/.test(N)) {
+    geo = (N === 'Rows' ? '' : cols) + (N === 'Rows' || N === 'Compound' || N === 'Modular' ? rows : '') + (N === 'Rows' ? '' : gx) + (/Rows|Modular/.test(N) ? gy : '') + F('mode', 'Display', ['Blocks', 'Lines']) + F('align', 'Alignment', ['Start', 'Center', 'End']) + (N === 'Modular' ? F('square', 'Square modules') : '') + (N === 'Rows' ? '' : F('cell', 'Width · 0 auto')) + (/Rows|Modular/.test(N) ? F('height', 'Height · 0 auto') : '') + (/Columns|Modular|Compound/.test(N) ? F('ratios', 'Weights') : '');
+  } else if (N.includes('hierarchy') || N === 'Hierarchical') geo = F('base', 'Starter', ['Feature', 'Cover', 'Blank']) + F('focal', 'Feature %', 1, 99) + rows + gx + gy + '<div id=blocks></div>';else if (/Baseline|Type metrics/.test(N)) geo = F('align', 'Vertical', ['Start', 'Center', 'End']) + step + F('offset', 'Offset') + count + F('major', 'Major every', 1, 64) + (N === 'Baseline' ? '' : F('cap', 'Cap %') + F('mid', 'X-height %') + F('desc', 'Descender %'));else if (N === 'Axial') geo = angle + F('cols', 'Crossbars', 1, 64) + step + len + F('marks', 'Positions');else if (['Diagonal', 'Diagonal mesh'].includes(N)) geo = angle + step + gx + count + (N === 'Diagonal mesh' ? F('reverseCount', 'Cross count', 0, 10000) : '');else if (/Radial|Polar|Rings/.test(N)) geo = (N === 'Rings' ? '' : F('rays', 'Spokes', 1, 360) + len) + (N === 'Radial' ? '' : rings + rad + F('equalArc', 'Ring step · 0 auto') + F('ratio', 'Golden spacing')) + F('min', 'Inner radius') + F('start', 'Start °', -360, 360) + F('sweep', 'Sweep °', 1, 360);else if (N.endsWith('spiral')) geo = F('depth', 'Depth', N === 'Fibonacci spiral' ? 2 : 1, 24) + F('fit', 'Fit', ['Contain', 'Cover']) + F('boxes', 'Squares') + F('curve', 'Spiral');else if (/Square|Isometric|Triangular|Diamond|Hexagonal|lattice|Trim/.test(N)) geo = step;else if (N === 'Polygon') geo = F('sides', 'Sides', 3, 100) + rad;else if (N.includes('circles')) geo = rings + rad;else if (/Perspective|points/.test(N)) geo = F('cols', 'Divisions', 1, 64);
+  if (['Swiss modules', 'Responsive', 'Margin & gutter'].includes(N)) geo = (N === 'Responsive' ? '' : cols) + gx + (N === 'Swiss modules' ? rows + gy + F('baselines', 'Show baselines') + (p.baselines ? step : '') : '');
+  if (N === 'Letterform' || N === 'Optical') geo = (N === 'Letterform' ? cols : F('offset', 'Overshoot')) + F('cap', 'Cap %', 1, 80) + F('mid', 'X-height %', 1, 79) + F('desc', 'Descender %', 0, 20);
+  if (isBrand(N)) geo = '<div id=brand></div>';
+  if (N === 'Poster bands') geo = F('focal', 'Hero %', 1, 99) + cols + gx + gy;
+  if (['Tri-fold', 'Z-fold', 'Gatefold'].includes(N)) geo = (N === 'Tri-fold' ? F('fold', 'Tuck px') : '') + gx;
+  if (N === 'Dilatational') geo = rings + rad + F('start', 'Start', -360, 360) + F('sweep', 'Sweep', 1, 360);
+  if (N === 'Transitional') geo = rows + step;
+  if (N === 'Vanishing type') geo = rows + F('focal', 'End %', 1, 99) + F('y', 'Origin %', 0, 100);
+  if (N === 'Oblique lattice') geo = angle + F('slope', 'Angle B', 1, 179) + step;
+  if (N === 'Cartesian') geo = step;
+  if (N === 'Axonometric') geo = angle + F('slope', 'Second °', 1, 89) + step;
+  if (N === 'Rosette') geo = F('rays', 'Petals', 2, 64) + rad;
+  if (N === 'Flower of life') geo = F('level', 'Shells', 1, 12);
+  if (N === 'Custom geometry') geo = F('shapes', 'Shapes') + '<div id=shapeEdit></div>';
+  if (N === 'Manual guides') geo = F('vGuides', 'Vertical px') + F('hGuides', 'Horizontal px') + F('snap', 'Snap') + '<div id=guides></div>';
+  if (origin(N)) geo += F('snap', 'Snap to edges & center') + F('x', 'Origin X %', -100, 200) + (N === 'Bilateral' ? '' : F('y', 'Origin Y %', -100, 200));
+  let line = F('color', 'Line color') + F('weight', 'Width px', .1, 30, .1) + F('opacity', 'Opacity %', 0, 100) + F('style', 'Stroke', styles) + F('accent', 'Secondary') + (p.style !== 'Solid' ? F('dash', 'Dash', 1, 100) + F('space', 'Space', 1, 100) : '');
+  let margins = F('linked', 'Link all') + F('percent', 'Use percentages') + F('margin', p.linked ? 'All sides' : 'Top', 0, p.percent ? 49 : 32768, .1) + (p.linked ? '' : F('left', 'Left', 0, p.percent ? 99 : 32768, .1) + F('right', 'Right', 0, p.percent ? 99 : 32768, .1) + F('bottom', 'Bottom', 0, p.percent ? 99 : 32768, .1)) + F('clip', 'Clip grid') + F('padding', 'Grid inset px') + F('border', 'Show border') + (p.border ? F('stroke', 'Border px', .1, 60, .1) + F('edge', 'Border color') + F('edgeOpacity', 'Opacity %', 0, 100) + F('edgeStyle', 'Style', styles) + F('inset', 'Border inset') + F('nested', 'Borders', 1, 12) : '') + F('round', 'Corner radius') + F('frame', 'Outer frame') + (p.frame ? F('frameWidth', 'Frame px', .1, 30, .1) + F('frameColor', 'Frame color') : '') + '<div class=actions><button id=rm>Reset boundaries</button></div>';
+  P.innerHTML = '<section><h2>' + N + '<span class=grow></span><button id=reset>Reset</button></h2><small>' + (tips[N] || methods[N]) + '</small></section>' + (geo ? sec('Geometry', geo) : '') + sec('Appearance', line + '<div class=actions><button id=rl>Reset style</button><button id=sl>Save style</button></div>' + (prefs.looks.length ? '<label>Styles<select id=looks>' + opt(['Choose', ...prefs.looks.map(a => a.color + ' / ' + a.weight)]) + '</select></label>' : '')) + sec('Margins & border', margins) + sec('Construction notes', '<p>' + methods[N] + '</p><p>' + guide[category(N)] + '</p><p>Rotation keeps proportions and may crop the edges. Use the margin and clipping controls to adjust the visible region.</p>') + sec('Safe area', F('safe', 'Enable safe area') + F('showSafe', 'Show outline') + F('crop', 'Clip to safe area') + F('shade', 'Shade outside') + F('safeW', 'Width %', .1, 100, .1) + F('safeH', 'Height %', .1, 100, .1) + F('safePixelsW', 'Width px · 0 auto') + F('safePixelsH', 'Height px · 0 auto') + F('safeColor', 'Outline')) + sec('Transform & visibility', F('rotation', 'Rotation °', -360, 360) + F('flipX', 'Flip horizontal') + F('flipY', 'Flip vertical') + F('primary', 'Primary paths') + F('secondary', 'Secondary paths') + F('hidden', 'Hide IDs') + '<p>Comma-separated element numbers, starting at 1 in drawing order.</p>');
+  mountExtras(p);
+  extraControls();
+  if (isBrand(N)) brandPanel(p);
+  P.querySelectorAll('details').forEach(el => el.ontoggle = () => {
+    if (el.isConnected) el.open ? opened.add(el.firstChild.textContent) : opened.delete(el.firstChild.textContent);
+  });
+  $('reset').onclick = () => change(() => {
+    state.list[state.i] = defaults(N);
+    if (isBrand(N)) brandMeasure(active().brand);
+  });
+  $('rm').onclick = () => change(() => Object.assign(p, pick(defaults(N), boundary)));
+  $('rl').onclick = () => change(() => Object.assign(p, pick(defaults(N), look)));
+  $('sl').onclick = () => {
+    prefs.looks = [pick(p, look), ...prefs.looks].slice(0, 30);
+    persist();
+    panel();
+  };
+  if ($('looks')) $('looks').onchange = e => {
+    if (e.target.selectedIndex) change(() => Object.assign(p, prefs.looks[e.target.selectedIndex - 1]));
+  };
+  P.oninput = e => {
+    let el = e.target,
+      key = el.dataset.k;
+    if (!key) return;
+    let value = el.type === 'checkbox' ? el.checked : typeof p[key] === 'number' ? +el.value : el.value;
+    if (typeof value === 'number' && (!el.value || !el.validity.valid)) {
+      el.setCustomValidity('');
+      $('error').textContent = 'Allowed range ' + el.min + ' to ' + el.max + ' in steps of ' + el.step;
+      $('exportBtn').disabled = true;
+      return;
+    }
+    if (typeof value === 'string' && el.type === 'text') {
+      if (['ratios', 'hidden', 'marks', 'shapes', 'vGuides', 'hGuides'].includes(key)) {
+        if (!/^[0-9., ;+-]{0,350}$/.test(value)) {
+          el.value = p[key];
+          return;
+        }
+      } else {
+        if (!CSS.supports('color', value) || !/^#|^rgb\(|^hsl\(/i.test(value)) return;
+        let ctx = document.createElement('canvas').getContext('2d');
+        ctx.fillStyle = value;
+        value = ctx.fillStyle;
+        if (!/^#[a-f0-9]{6}$/i.test(value)) return;
+      }
+    }
+    remember(key);
+    p[key] = value;
+    if (key === 'linked' && !value) p.left = p.right = p.bottom = p.margin;
+    if (key === 'percent') {
+      for (let side of ['margin', 'left', 'right', 'bottom']) {
+        let dimension = ['left', 'right'].includes(side) ? state.W : state.H;
+        p[side] = Math.round(10 * (value ? p[side] * 100 / dimension : p[side] * dimension / 100)) / 10;
+      }
+    }
+    if (key === 'base') p.ops = '';
+    P.querySelectorAll('[data-k="' + key + '"]').forEach(a => {
+      if (a !== el) a.value = value;
+    });
+    schedule();
+    persist();
+    if (['linked', 'percent', 'border', 'style', 'frame', 'base', 'baselines'].includes(key)) panel();
+  };
+  P.onchange = e => {
+    let a = e.target;
+    if (a.dataset.k) {
+      a.value = p[a.dataset.k];
+      last = '';
+      draw();
+    }
+  };
+}
+
+function refresh() {
+  for (let k of ['W', 'H']) $(k).value = state[k];
+  bind('lock', 'Lock aspect ratio', () => change(() => state.lock = !state.lock), state.lock ? 'lock' : 'unlock');
+  document.body.classList.toggle('light', prefs.light);
+  panel();
+  library();
+  draw();
+  persist();
+}
+
+function sample(n, art = true) {
+  let p = {
+    ...defaults(n),
+    vGuides: '200,400',
+    hGuides: '200',
+    weight: n === 'Pixel' ? .5 : 1.6,
+    step: 32,
+    gap: 12,
+    gy: 12,
+    cols: 4,
+    rows: 3,
+    opacity: 85,
+    color: '#7351ee',
+    accent: '#ed4b3c',
+    shapes: '2,90,45,360,270;3,270,180,135,0'
+  };
+  let cat = category(n),
+    graphic = ['Geometry', 'Alternative', 'Symmetry'].includes(cat);
+  let content = graphic ? '<g transform="translate(300 200)" fill="#182029"><circle r="117"/><circle cx="44" cy="-34" r="61" fill="#e6fa83"/><path d="M-120 80L0 -60 88 80Z" fill="#ff6341"/></g><text x="32" y="363" font-size="17">FORM / 06</text>' : '<rect x="30" y="20" width="264" height="236" fill="#202323"/><circle cx="162" cy="138" r="93" fill="#ff6542"/><path d="M30 256 162 138 294 256Z" fill="#def576"/><text x="306" y="54" font-size="20">STUDIO  /  03</text><text x="306" y="215" font-size="44" font-weight="bold">OPEN</text><text x="306" y="254" font-size="44" font-weight="bold">HOUSE</text><text x="30" y="345" font-size="40">SAT  18.00</text><text x="306" y="345" font-size="18">PRINT + TYPE</text>';
+  return '<svg viewBox="0 0 600 400" style="width:100%;background:#f5f3ec;border-radius:7px"><g fill="#202323" font-family="Arial">' + (art ? content : '') + '</g>' + render(p, 600, 400, art ? 'artdemo' : 'hoverdemo') + '</svg>';
+}
+
+function showExample(n) {
+  dialog(n, '<div id=illustration>' + sample(n) + '</div><p>' + methods[n] + '</p><p>' + guide[category(n)] + '</p><button id=toggleExample class=variant>Hide sample artwork</button><p>Illustrative layout with default guides. Exports exclude this artwork.</p>');
+  let on = true;
+  $('toggleExample').onclick = () => {
+    on = !on;
+    $('illustration').innerHTML = sample(n, on);
+    $('toggleExample').textContent = on ? 'Hide sample artwork' : 'Show sample artwork';
+  };
+}
+let hoverTimer;
+const floating = document.createElement('aside');
+floating.id = 'inspect';
+floating.hidden = true;
+stage.append(floating);
+
+function endHover() {
+  clearTimeout(hoverTimer);
+  floating.hidden = true;
+}
+$('cards').addEventListener('pointerover', e => {
+  let n = e.target.closest('button')?.dataset.name;
+  if (!n || e.pointerType !== 'mouse' || innerWidth <= 900) return;
+  endHover();
+  hoverTimer = setTimeout(() => {
+    floating.innerHTML = '<h2>' + n + '</h2>' + sample(n, false) + '<p>' + category(n) + ' · ' + methods[n] + '</p><p>' + guide[category(n)] + '</p><p>' + variants(n).map(v => v[0]).join(' / ') + '</p>';
+    floating.hidden = false;
+  }, 380);
+});
+$('cards').addEventListener('pointerout', endHover);
+$('cards').addEventListener('click', endHover);
+
+function extraControls() {
+  if (!$('panel').querySelector('section') || layerTab) return;
+  let p = active(),
+    row = document.createElement('div');
+  row.className = 'actions';
+  let colors = prefs.colors || [];
+  row.innerHTML = '<button id=keepColor>+ Save color</button>' + colors.map(color => '<button class=chip title="' + color + '" style="background:' + color + '" data-color="' + color + '"></button>').join('');
+  $('sl').parentNode.after(row);
+  $('keepColor').onclick = () => {
+    prefs.colors = [p.color, ...colors.filter(c => c !== p.color)].slice(0, 10);
+    persist();
+    panel();
+  };
+  row.querySelectorAll('[data-color]').forEach(b => b.onclick = () => change(() => p.color = b.dataset.color));
+  let select = $('looks');
+  if (select) {
+    let btn = document.createElement('button');
+    btn.textContent = 'Delete selected style';
+    btn.onclick = () => {
+      if (select.selectedIndex) {
+        prefs.looks.splice(select.selectedIndex - 1, 1);
+        panel();
+        persist();
+      }
+    };
+    select.onchange = e => {
+      let i = select.selectedIndex;
+      if (i) {
+        change(() => Object.assign(p, prefs.looks[i - 1]));
+        $('looks').selectedIndex = i;
+      }
+    };
+    select.parentNode.after(btn);
+  }
+}
+
+const logoStore = new Map(),
+  fonts = ['Arial', 'Georgia', 'Trebuchet MS', 'Verdana', 'Times New Roman', 'Courier New', 'Segoe UI'];
+const sampleLogo = '<path fill="currentColor" d="M0 50 50 0H100L50 50H100L50 100H0L50 50Z"/>';
+
+function validateBrand(b) {
+  check(b && typeof b === 'object', 'Invalid wordmark');
+  for (let [key, v] of Object.entries(brandDefaults())) {
+    let t = b[key];
+    check(typeof t === typeof v, 'Invalid logo parameter');
+    if (typeof t === 'number') check(Number.isFinite(t) && Math.abs(t) <= 32768, 'Invalid size');
+  }
+  check(fonts.includes(b.font) && /^#[a-f0-9]{6}$/i.test(b.ink) && b.word.length <= 100 && b.word.trim() && b.iconSize >= 0 && b.aspect > 0 && b.ratio > 0 && b.em > 0 && b.height >= 0 && b.manual >= 0 && b.space >= 0 && b.clear >= 0 && /^([a-zA-Z0-9-]+)$/.test(b.logo), 'Invalid wordmark settings');
+}
+const ctxBrand = document.createElement('canvas').getContext('2d');
+
+function brandMeasure(b) {
+  let c = ctxBrand;
+  c.font = (b.bold ? '700 ' : '400 ') + '200px "' + b.font + '"';
+  c.letterSpacing = b.tracking * 2 + 'px';
+  let m = c.measureText(b.word.trim() || 'Solvo'),
+    h = Math.max(1, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
+  b.ratio = Math.max(.01, (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / h);
+  b.em = 200 / h;
+  b.rise = m.actualBoundingBoxAscent / h;
+  b.lower = c.measureText('x').actualBoundingBoxAscent / h;
+  b.capSize = c.measureText('H').actualBoundingBoxAscent / h;
+  return m;
+}
+
+function brandPreview(p, W, H) {
+  if (!isBrand(p.name) || !p.visible) return;
+  let b = p.brand,
+    rect = area(p, W, H),
+    w = rect.w - 2 * rect.d,
+    h = rect.h - 2 * rect.d;
+  let q = lockup(p, w, h),
+    {
+      x,
+      y,
+      L,
+      H: lh,
+      tx,
+      ty,
+      T,
+      B,
+      G,
+      P
+    } = q;
+  let round = v => Math.round(v * 10) / 10;
+  if ($('advice')) {
+    $('advice').textContent = q.selected + '  ·  ' + round(T) + ' px text height';
+    $('specs').textContent = (q.solo ? '' : 'Logo ' + round(L) + ' × ' + round(lh) + ' px   ·   Gap ' + round(G) + ' px\n') + 'Text starts at X ' + round(tx + rect.x + rect.d) + ' / Y ' + round(ty + rect.y + rect.d) + '\nText width ' + round(B) + ' px   ·   Font ' + round(T * b.em) + ' px\nClear space ' + round(P) + ' px   ·   Baseline ' + round(ty + T * b.rise + rect.y + rect.d) + ' px';
+    $('reason').textContent = (p.rotation || p.flipX || p.flipY ? 'Coordinates before transforms. ' : '') + (q.solo ? 'Measured from the visible letters.' : p.name === 'Auto fit' ? q.stacked ? 'Stacking gives the name more room.' : 'Side by side keeps the word readable without wasting height.' : 'Auto suggestion · ' + q.recommend) + ' Sizes are starting points.';
+  }
+  if (!b.show) return;
+  let g = $('drawing').querySelector('g[transform]');
+  if (!g) return;
+  let ns = 'http://www.w3.org/2000/svg',
+    art = document.createElementNS(ns, 'g');
+  art.setAttribute('color', b.ink);
+  g.prepend(art);
+  function make(tag, attrs) {
+    let el = document.createElementNS(ns, tag);
+    for (let [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    art.append(el);
+    return el;
+  }
+  if (!q.solo) {
+    let source = logoStore.get(b.logo);
+    if (source) make('image', {
+      x,
+      y,
+      width: L,
+      height: lh,
+      href: source.url
+    });else if (b.logo === 'sample') make('g', {
+      transform: 'translate(' + x + ' ' + y + ') scale(' + L / 100 + ' ' + lh / 100 + ')'
+    }).innerHTML = sampleLogo;
+  }
+  let text = make('text', {
+    x: 0,
+    y: 0,
+    'font-size': 200,
+    'font-family': b.font,
+    'font-weight': b.bold ? 700 : 400,
+    'letter-spacing': b.tracking * 2,
+    fill: b.ink
+  });
+  text.textContent = b.word.trim() || 'Solvo';
+  let copy = {
+      ...b
+    },
+    m = brandMeasure(copy),
+    s = T * copy.em / 200;
+  text.setAttribute('transform', 'translate(' + (tx + m.actualBoundingBoxLeft * s) + ' ' + (ty + m.actualBoundingBoxAscent * s) + ') scale(' + s + ')');
+}
+
+async function cropLogo(file, mode) {
+  check(file && file.size <= 16000000, 'Select a logo up to 16 MB.');
+  let image = new Image(),
+    url = URL.createObjectURL(file);
+  try {
+    image.src = url;
+    await image.decode();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  let scale = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight)),
+    c = document.createElement('canvas');
+  let w = c.width = Math.max(1, Math.round(image.naturalWidth * scale)),
+    h = c.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  let g = c.getContext('2d');
+  g.drawImage(image, 0, 0, w, h);
+  let raw = g.getImageData(0, 0, w, h),
+    d = raw.data,
+    x0 = w,
+    y0 = h,
+    x1 = -1,
+    y1 = -1;
+  // Only infer a flat background when all four corners agree.
+  let bg = mode === 'Corner color' || mode === 'Auto' && d[3] > 248 && [w - 1, w * h - 1, w * (h - 1)].every(i => [0, 1, 2, 3].every(k => Math.abs(d[4 * i + k] - d[k]) < 10));
+  let base = d.slice(0, 3);
+  for (let i = 0; i < w * h; i++) {
+    let j = i * 4;
+    if (bg && Math.max(...[0, 1, 2].map(k => Math.abs(d[j + k] - base[k]))) <= 18) d[j + 3] = 0;
+    if (d[j + 3] < 16 && mode !== 'Full image') continue;
+    let x = i % w,
+      y = Math.floor(i / w);
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+    y0 = Math.min(y0, y);
+    y1 = Math.max(y1, y);
+  }
+  check(x1 >= x0 && y1 >= y0, 'No visible logo. Try Full image.');
+  g.putImageData(raw, 0, 0);
+  let cut = document.createElement('canvas');
+  cut.width = x1 - x0 + 1;
+  cut.height = y1 - y0 + 1;
+  cut.getContext('2d').drawImage(c, -x0, -y0);
+  return {
+    url: cut.toDataURL(),
+    w: cut.width,
+    h: cut.height,
+    mode: bg ? 'Corner color' : mode === 'Full image' ? mode : 'Alpha'
+  };
+}
+let recentLogo;
+
+function brandPanel(p) {
+  let b = p.brand,
+    root = $('brand');
+  root.closest('details').open = true;
+  let logo = logoStore.get(b.logo);
+  root.innerHTML = '<button id=importIcon class=cta>Upload logo</button> <button id=demoLogo>Sample</button><input hidden id=logoFile type=file accept="image/png,image/svg+xml,image/jpeg,image/webp"><p id=logoInfo></p><label>Crop<select id=trimLogo>' + opt(['Auto', 'Alpha', 'Corner color', 'Full image'], recentLogo?.mode || 'Auto') + '</select></label><label>Name<input id=word maxlength=100 type=text></label><label>Typeface<select id=face>' + opt(fonts, b.font) + '</select></label><div class="row actions"><label>Bold<input id=bold type=checkbox></label><label>Ink<input type=color id=ink></label></div><div id=metricsBox><b id=advice></b><div id=specs></div><small id=reason></small></div><div id=tune></div><p>0 uses automatic sizing. Tracking is a percentage of font size.</p><button id=autoSize class=variant>Reset sizing</button><p>Preview only. PNG and SVG contain guides. Reattach your logo after reopening.</p>';
+  $('logoInfo').textContent = p.name === 'Type only' ? 'Type only hides the symbol.' : logo ? logo.w + ' × ' + logo.h + ' sampled pixels · ' + logo.mode : b.logo === 'sample' ? 'Sample symbol · drop a logo on the canvas' : 'Reattach logo to see its preview.';
+  $('word').value = b.word;
+  $('bold').checked = b.bold;
+  $('ink').value = b.ink;
+  function adjust(k, v) {
+    remember('brand-' + k);
+    b[k] = v;
+    brandMeasure(b);
+    schedule();
+    persist();
+  }
+  for (let [id, k] of [['word', 'word'], ['bold', 'bold'], ['ink', 'ink'], ['face', 'font']]) $(id).oninput = e => adjust(k, id === 'bold' ? e.target.checked : e.target.value || 'Solvo');
+  $('word').onblur = () => {
+    if (!$('word').value.trim()) $('word').value = b.word = 'Solvo';
+  };
+  stage.ondragover = e => {
+    if (active() === p) e.preventDefault();
+  };
+  stage.ondrop = e => {
+    if (active() !== p) return;
+    e.preventDefault();
+    upload(e.dataTransfer.files[0], $('trimLogo').value);
+  };
+  $('importIcon').onclick = () => $('logoFile').click();
+  async function upload(file, mode) {
+    if (!file) return;
+    try {
+      $('logoInfo').textContent = 'Measuring visible edges…';
+      let data = await cropLogo(file, mode);
+      if (active() !== p) return;
+      let id = 'logo-' + Date.now();
+      logoStore.set(id, data);
+      recentLogo = {
+        file,
+        mode
+      };
+      change(() => {
+        b.logo = id;
+        b.aspect = data.w / data.h;
+        brandMeasure(b);
+        if (p.name === 'Type only') p.name = 'Auto fit';
+      });
+    } catch (e) {
+      if ($('logoInfo')) $('logoInfo').textContent = e.message;
+    }
+  }
+  $('logoFile').onchange = e => upload(e.target.files[0], $('trimLogo').value);
+  $('trimLogo').onchange = e => upload(recentLogo?.file, e.target.value);
+  $('demoLogo').onclick = () => change(() => {
+    b.logo = 'sample';
+    b.aspect = 1;
+  });
+  let sliders = [['iconSize', 'Logo px', 0, 1200], ['manual', 'Text px', 0, 1200], ['space', 'Gap px', 0, 600], ['height', 'Height %', 0, 150], ['tracking', 'Tracking', -8, 40], ['clear', 'Clear %', 0, 100]];
+  if (p.name !== 'Stacked' && p.name !== 'Auto fit') sliders.push(['shift', 'Y shift', -400, 400]);
+  for (let [k, label, min, max] of sliders) {
+    if (p.name === 'Type only' && ['space', 'height', 'iconSize'].includes(k)) continue;
+    let wrap = document.createElement('label');
+    wrap.innerHTML = '<span>' + label + '</span><input type=range aria-label="' + label + '" min="' + min + '" max="' + max + '"><input type=number aria-label="' + label + '" min="' + min + '" max="' + (k === 'manual' || k === 'space' || k === 'iconSize' ? 32768 : max) + '">';
+    $('tune').append(wrap);
+    for (let el of wrap.querySelectorAll('input')) {
+      el.value = b[k];
+      el.oninput = () => {
+        if (el.value === '' || !el.validity.valid) return;
+        adjust(k, +el.value);
+        for (let a of wrap.querySelectorAll('input')) if (a !== el) a.value = el.value;
+      };
+      el.onchange = () => el.value = b[k];
+    }
+  }
+  for (let [k, label] of [['show', 'Preview logo and type'], ['metrics', 'Cap, x-height and baseline'], ['outline', 'Clear space outline'], ['center', 'Center axes']]) {
+    let el = document.createElement('label');
+    el.innerHTML = label + '<input type=checkbox>';
+    let cb = el.lastChild;
+    cb.checked = b[k];
+    cb.oninput = () => adjust(k, cb.checked);
+    $('tune').append(el);
+  }
+  $('autoSize').onclick = () => change(() => {
+    Object.assign(b, {
+      iconSize: 0,
+      manual: 0,
+      space: 0,
+      height: 0,
+      clear: 22,
+      shift: 0,
+      tracking: 0
+    });
+    brandMeasure(b);
+  });
+}
+$('openBrand').onclick = () => {
+  $('cat').value = 'Wordmark';
+  $('cat').onchange();
+  $('cards').firstChild.click();
+};
+
+function dialog(title, html) {
+  modal.innerHTML = '<h2>' + title + '<span class=grow></span><button id=close aria-label=Close>×</button></h2>' + html + '<p id=warn role=alert></p>';
+  $('close').onclick = () => modal.close();
+  if (!modal.open) modal.showModal();
+}
+const presets = {
+  'Discord server banner': [960, 540],
+  'Avatar / logo': [512, 512],
+  'YouTube thumbnail': [3840, 2160],
+  'YouTube banner': [2560, 1440],
+  'Social post': [1080, 1350],
+  'Instagram story · 9:16': [1080, 1920],
+  'Square ad': [1080, 1080],
+  'Wallpaper': [1920, 1080],
+  'Poster': [3600, 5400],
+  'Packaging': [2400, 1200],
+  'Business card': [1050, 600],
+  'A3 · 300 dpi': [3508, 4961],
+  'A4 · 300 dpi': [2480, 3508],
+  'A5 flyer · 300 dpi': [1748, 2480]
+};
+$('canvasBtn').onclick = () => {
+  dialog('Canvas size', '<label>Preset<select id=preset>' + opt(['Custom', ...Object.keys(presets)]) + '</select></label><label>Width<input id=cw type=number value="' + state.W + '"></label><label>Height<input id=ch type=number value="' + state.H + '"></label><label>Aspect ratio<input id=ratioInput type=text placeholder="e.g. 16:9" style="width:110px"></label><label>Units<select id=unit>' + opt(['px', 'mm', 'cm', 'in']) + '</select></label><label>DPI<input id=dpi type=number value=300></label><div class=row><button id=apply class=cta>Apply size</button><button id=actual>100% view</button></div>');
+  $('preset').onchange = e => {
+    if (e.target.selectedIndex) {
+      [$('cw').value, $('ch').value] = presets[e.target.value];
+      $('unit').value = 'px';
+    }
+  };
+  $('actual').onclick = () => {
+    modal.close();
+    z = 1;
+    pan = [0, 0];
+    draw();
+  };
+  $('apply').onclick = () => {
+    let ratio = $('ratioInput').value.trim();
+    if (ratio) {
+      let pair = ratio.split(':').map(Number);
+      if (pair.length !== 2 || !pair.every(v => v > 0 && Number.isFinite(v))) return $('warn').textContent = 'Use a ratio like 16:9.';
+      $('ch').value = $('cw').value * pair[1] / pair[0];
+    }
+    let factor = $('unit').value === 'px' ? 1 : $('dpi').value / {
+        mm: 25.4,
+        cm: 2.54,
+        in: 1
+      }[$('unit').value],
+      [W, H] = ['cw', 'ch'].map(k => Math.round($(k).value * factor));
+    if (!(factor > 0 && W >= 1 && H >= 1 && W <= 32768 && H <= 32768)) return $('warn').textContent = 'Use 1 to 32,768 px per axis.';
+    modal.close();
+    change(() => {
+      state.W = W;
+      state.H = H;
+      pan = [0, 0];
+      z = 0;
+    });
+  };
+};
+bind('view', 'Preview settings', () => {
+  dialog('Preview settings', ['light', 'checker', 'rulers', 'xy'].map((k, i) => '<label>' + ['Light interface', 'Transparency checker', 'Pixel rulers', 'Coordinates'][i] + '<input id="' + k + '" type=checkbox ' + (prefs[k] ? 'checked' : '') + '></label>').join('') + '<label>Paper color<input type=color id=bg value="' + prefs.bg + '"></label><div class=row><button id=white>White</button><button id=black>Dark</button><button id=remove>Clear artwork</button></div><p>Paper, artwork, handles and rulers stay out of exports.</p>');
+  for (let k of ['light', 'checker', 'rulers', 'xy', 'bg']) $(k).oninput = e => {
+    prefs[k] = k === 'bg' ? e.target.value : e.target.checked;
+    $('coords').textContent = '';
+    refresh();
+  };
+  for (let k of ['white', 'black']) $(k).onclick = () => {
+    prefs.bg = k === 'white' ? '#ffffff' : '#121316';
+    prefs.checker = false;
+    refresh();
+    modal.close();
+  };
+  $('remove').onclick = () => {
+    URL.revokeObjectURL(artURL);
+    $('art').hidden = true;
+    $('art').removeAttribute('src');
+    modal.close();
+  };
+});
+
+function manage() {
+  dialog('Local presets', '<input id=title placeholder="Preset name" maxlength=60 aria-label="Preset name"><div class=row><button id=create class=cta>Save copy</button><button id=load>Import JSON</button></div><div id=saved></div><div class=row><button id=start>Reset workspace</button></div>');
+  $('create').onclick = () => {
+    prefs.saved.push({
+      name: $('title').value || 'Preset ' + (prefs.saved.length + 1),
+      data: clone(state)
+    });
+    persist();
+    manage();
+  };
+  $('load').onclick = () => $('json').click();
+  $('start').onclick = () => {
+    change(() => state = fresh());
+    fit();
+    modal.close();
+  };
+  prefs.saved.forEach((item, i) => {
+    let div = document.createElement('div');
+    div.className = 'row';
+    for (let [name, fn] of [[item.name, () => {
+      change(() => state = clone(item.data));
+      fit();
+      modal.close();
+    }], ['Rename', () => {
+      item.name = prompt('Preset name', item.name) || item.name;
+      persist();
+      manage();
+    }], ['Delete', () => {
+      prefs.saved.splice(i, 1);
+      persist();
+      manage();
+    }]]) {
+      let btn = document.createElement('button');
+      btn.textContent = name;
+      btn.onclick = fn;
+      btn.style.maxWidth = '150px';
+      btn.style.overflow = 'hidden';
+      div.append(btn);
+    }
+    $('saved').append(div);
+  });
+}
+bind('save', 'Save or import presets', manage);
+
+function validate(s) {
+  let bad = 'Invalid configuration';
+  check(typeof s.lock === 'boolean' && Array.isArray(s.list) && s.list.length <= 10 && Number.isInteger(s.i) && s.list[s.i], bad);
+  for (let p of s.list) {
+    check(names.includes(p.name), bad);
+    for (let [k, v] of Object.entries(defaults())) {
+      if (!(k in p)) p[k] = v;
+      let q = p[k];
+      if (k === 'brand') {
+        validateBrand(q);
+        continue;
+      }
+      check(typeof q === typeof v, bad);
+      if (typeof v === 'number') {
+        let [min, max, step] = {
+          frameWidth: [.1, 30, .1],
+          cols: [1, 64, 1],
+          rows: [1, 64, 1],
+          level: [1, 12, 1],
+          x: [-100, 200, 1],
+          y: [-100, 200, 1],
+          angle: [-180, 180, 1],
+          start: [-360, 360, 1],
+          stroke: [.1, 60, .1],
+          step: [1, 1000, 1],
+          sides: [3, 100, 1],
+          rays: [1, 360, 1],
+          major: [1, 64, 1],
+          sweep: [1, 360, 1],
+          rings: [1, 100, 1],
+          depth: [1, 24, 1],
+          nested: [1, 12, 1],
+          focal: [1, 99, 1]
+        }[k] || bounds[k] || [0, 32768, 1];
+        if (['margin', 'left', 'right', 'bottom'].includes(k)) {
+          max = 32768;
+          step = .1;
+        }
+        check(q >= min && q <= max && Math.abs(q / step - Math.round(q / step)) < 1e-6, bad + ' · ' + k);
+      }
+      if (typeof v === 'string' && k !== 'name') check(v.startsWith('#') ? /^#[a-f0-9]{6}$/i.test(q) : v === '' || k === 'shapes' ? /^[0-9., ;+-]{0,350}$/.test(q) : {
+        base: ['Feature', 'Cover', 'Blank'],
+        style: styles,
+        edgeStyle: styles,
+        fit: ['Contain', 'Cover'],
+        mode: ['Blocks', 'Lines'],
+        align: ['Start', 'Center', 'End']
+      }[k].includes(q), bad);
+    }
+  }
+  svg(s.W, s.H, s.list.map(p => ({
+    ...p,
+    visible: true
+  })));
+}
+$('json').onchange = async e => {
+  try {
+    let f = e.target.files[0];
+    check(f.size < 200000, 'File too large');
+    let s = JSON.parse(await f.text());
+    validate(s);
+    change(() => state = s);
+    fit();
+    modal.close();
+  } catch (err) {
+    $('warn').textContent = err.message;
+  }
+  e.target.value = '';
+};
+
+function download(blob, ext) {
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'LazyGrids-' + state.W + 'x' + state.H + '.' + ext;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+async function png(blob, w, h) {
+  check(w * h <= 32000000 && Math.max(w, h) <= 16384, 'PNG limit is 32 MP and 16,384 px per side. Use SVG for larger work.');
+  let cv = document.createElement('canvas'),
+    img = new Image(),
+    url = URL.createObjectURL(blob);
+  try {
+    img.src = url;
+    await img.decode();
+    let res = await encodeWorker(img, w, h);
+    if (!res) {
+      cv.width = w;
+      cv.height = h;
+      let ctx = cv.getContext('2d', {
+        alpha: true
+      });
+      ctx.drawImage(img, 0, 0);
+      res = await new Promise(resolve => cv.toBlob(resolve, 'image/png'));
+    }
+    check(res, 'PNG encoder failed. Try SVG.');
+    let head = new DataView(await res.slice(0, 26).arrayBuffer());
+    check(head.getUint32(16) === w && head.getUint32(20) === h && head.getUint8(25) === 6, 'Could not verify RGBA dimensions.');
+    return res;
+  } finally {
+    URL.revokeObjectURL(url);
+    cv.width = cv.height = 0;
+  }
+}
+$('exportBtn').innerHTML = icon('download') + 'Export';
+$('exportBtn').onclick = () => {
+  dialog('Export grid', '<p>' + active().name + ' · ' + state.W + ' × ' + state.H + ' px</p><label>Format<select id=format>' + opt(['PNG', 'SVG', 'JSON']) + '</select></label><label>Include<select id=scope>' + opt(['Visible layers', 'Active layer']) + '</select></label><p id=summary></p><div class=row><button id=go class=cta>Download</button></div>');
+  let blob, ext;
+  function prepare() {
+    ext = $('format').value.toLowerCase();
+    let json = ext === 'json',
+      layers = $('scope').selectedIndex ? [{
+        ...active(),
+        visible: true
+      }] : state.list.filter(p => p.visible);
+    $('scope').disabled = json;
+    $('go').disabled = false;
+    $('warn').textContent = '';
+    try {
+      check(json || layers.length, 'Show a layer first.');
+      blob = new Blob([json ? JSON.stringify(state) : svg(state.W, state.H, layers)], {
+        type: json ? 'application/json' : 'image/svg+xml'
+      });
+      $('summary').textContent = (json ? 'Complete editable configuration' : 'Transparent background · guides only') + (ext === 'png' ? '' : ' · ' + (blob.size / 1024).toFixed(1) + ' KB');
+    } catch (e) {
+      $('warn').textContent = e.message;
+      $('go').disabled = true;
+    }
+  }
+  $('format').onchange = $('scope').onchange = prepare;
+  prepare();
+  $('go').onclick = async () => {
+    let btn = $('go');
+    $('format').disabled = $('scope').disabled = true;
+    try {
+      btn.disabled = true;
+      btn.textContent = 'Preparing…';
+      let result = ext === 'png' ? await png(blob, state.W, state.H) : blob;
+      download(result, ext);
+      modal.close();
+      $('message').textContent = '✓ ' + ext.toUpperCase() + ' ready';
+      setTimeout(() => $('message').textContent = '', 3000);
+    } catch (e) {
+      $('warn').textContent = e.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Download';
+      $('format').disabled = false;
+      $('scope').disabled = ext === 'json';
+    }
+  };
+};
+document.onkeydown = e => {
+  if (modal.open || /INPUT|SELECT/.test(e.target.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase())) {
+    e.preventDefault();
+    $(e.shiftKey || e.key === 'y' ? 'redo' : 'undo').click();
+  }
+};
+refresh();
+</script>
+</html>

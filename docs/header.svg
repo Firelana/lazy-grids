@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 206" width="1080" height="206">
+  <title>Lazy Grids</title>
+  <defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1" fill="#404146"/>
+    </pattern>
+    <g id="construction" fill="none" stroke="#c1f86a" stroke-width="1.2">
+      <path d="M0 0H144V144H0Z M0 0L144 144 M144 0L0 144 M72 0V144 M0 72H144 M0 72L72 0 144 72 72 144Z"/>
+      <circle cx="72" cy="72" r="72"/><circle cx="72" cy="72" r="36"/>
+    </g>
+  </defs>
+  <rect width="1080" height="206" rx="16" fill="#18191c"/>
+  <rect width="1080" height="206" rx="16" fill="url(#dots)"/>
+  <use href="#construction" x="32" y="31"/>
+  <use href="#construction" x="904" y="31"/>
+  <rect x="300" y="54" width="98" height="98" rx="24" fill="#c1f86a"/>
+  <path d="M342 70L330 136 M368 70L356 136 M316 90H382 M316 116H382" fill="none" stroke="#18191c" stroke-width="8"/>
+  <text x="423" y="132" font-family="Arial, sans-serif" font-weight="700" font-size="84" letter-spacing="-4" fill="#fafafa">Lazy Grids</text>
+</svg>
